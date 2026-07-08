@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sonuç</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .result-card {
+            background: white; 
+            padding: 40px; 
+            border-radius: 16px; 
+            text-align: center; 
+            box-shadow: 0 10px 30px rgba(0,40,85,0.1);
+            width: 100%;
+            max-width: 420px;
+            border-top: 10px solid #002855;
+        }
+        h2 { color: #002855; margin-bottom: 20px; font-size: 20px; }
+        .score { font-size: 64px; font-weight: 800; color: #002855; margin: 10px 0; }
+        .grade { font-size: 24px; color: #e65c00; font-weight: 700; margin-bottom: 30px; }
+        .cizgi-uyari {
+            background: #fff8e6; border: 1px dashed #e6a817; border-radius: 12px;
+            padding: 14px; font-size: 13px; color: #7a5c00; margin-top: 20px; text-align: left;
+        }
+        .bonus-uyari {
+            background: #eef4ff; border: 1px dashed #002855; border-radius: 12px;
+            padding: 14px; font-size: 13px; color: #002855; margin-top: 12px; margin-bottom: 20px; text-align: left;
+        }
+        .back-btn { 
+            display: inline-block; 
+            padding: 12px 24px; 
+            background: #f0f2f5; 
+            color: #002855; 
+            text-decoration: none; 
+            border-radius: 8px; 
+            font-weight: 600;
+            transition: 0.3s;
+            margin-top: 15px;
+        }
+        .back-btn:hover { background: #e0e4e9; }
+    </style>
+</head>
+<body>
+
+<div class="result-card">
+    <h2>Dönem Sonu Notun</h2>
+    <div class="score">{{ puan }}</div>
+
+    {% if harf_notu %}
+        <div class="grade">Harf Notu: {{ harf_notu }}</div>
+    {% endif %}
+
+    {% if cizgi_notu %}
+        <div class="cizgi-uyari">
+            📊 Bu ders çan sistemiyle değerlendirilir. Kesin harf notun, sınıfın genel performansına göre hoca tarafından belirlenir — burada gördüğün sadece ham puanın.
+        </div>
+    {% endif %}
+    {% if bonus_uyari %}
+        <div class="bonus-uyari">
+            ➕ Dönem içi bonus puanların (varsa) bu puana ayrıca eklenecektir.
+        </div>
+    {% endif %}
+
+    <a href="/" class="back-btn">← Yeni Hesaplama Yap</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>IF 100 | Academic Hub</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.15); max-width: 450px; width: 100%; text-align: center; border-top: 8px solid #002855; }
+        h2 { color: #002855; margin-bottom: 8px; }
+        .subtitle { color: #666; margin-bottom: 25px; font-size: 13px; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-weight: 600; font-size: 13px; color: #444; margin-bottom: 5px; }
+        input { width: 100%; padding: 12px; border: 2px solid #eef2f7; border-radius: 10px; box-sizing: border-box; font-size: 15px; }
+        button { width: 100%; padding: 15px; background-color: #002855; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 25px; transition: 0.3s; }
+        button:hover { background: #004080; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>IF 100 Hesaplayıcı</h2>
+    <div class="subtitle">Computational Approaches to Problem Solving</div>
+    <form action="/hesapla-if100" method="POST">
+        <div class="form-group">
+            <label>Midterm (100 üzerinden):</label>
+            <input type="number" name="mt" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label>Final (100 üzerinden):</label>
+            <input type="number" name="final" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label>Attendance (10 üzerinden):</label>
+            <input type="number" name="attendance" step="0.01" required>
+        </div>
+        <button type="submit">Hesapla</button>
+    </form>
+</div>
+</body>
+</html>

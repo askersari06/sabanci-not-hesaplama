@@ -1,0 +1,289 @@
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+# --- GPA HESAPLAMA VERİLERİ ---
+DERSLER = [
+    {"kod": "AL102", "ad": "Academic Literacies", "kredi": 3},
+    {"kod": "ACC201", "ad": "Introduction to Financial Accounting and Reporting", "kredi": 3},
+    {"kod": "CS201", "ad": "Programming Fundamentals", "kredi": 3},
+    {"kod": "CS204", "ad": "Advanced Programming", "kredi": 3},
+    {"kod": "CS300", "ad": "Data Structures", "kredi": 3},
+    {"kod": "CS301", "ad": "Algorithms", "kredi": 3},
+    {"kod": "CS591", "ad": "Directed Research", "kredi": 3},
+    {"kod": "CS792", "ad": "Directed Research II", "kredi": 3},
+    {"kod": "CS793", "ad": "Directed Research III", "kredi": 3},
+    {"kod": "DA519", "ad": "Causal Data Science", "kredi": 3},
+    {"kod": "DA521", "ad": "Generative AI Applications with Large Language Models", "kredi": 3},
+    {"kod": "DA523", "ad": "AI Ethics and Regulations", "kredi": 3},
+    {"kod": "DA525", "ad": "Project Management and Business Communication", "kredi": 3},
+    {"kod": "ECON201", "ad": "Games and Strategies", "kredi": 3},
+    {"kod": "EE591", "ad": "Directed Research", "kredi": 3},
+    {"kod": "ENS203", "ad": "Electronic Circuits I", "kredi": 3},
+    {"kod": "ENS205", "ad": "Introduction to Materials Science", "kredi": 3},
+    {"kod": "ENS208", "ad": "Introduction to Industrial Engineering", "kredi": 3},
+    {"kod": "FIN301", "ad": "Financial Management", "kredi": 3},
+    {"kod": "HART234", "ad": "Classical Mythology in Art", "kredi": 3},
+    {"kod": "HIST191", "ad": "Principles of Atatürk and the History of the Turkish Revolution I", "kredi": 2},
+    {"kod": "HIST192", "ad": "Principles of Atatürk and the History of the Turkish Revolution II", "kredi": 2},
+    {"kod": "HUM202", "ad": "Major Works of Western Art", "kredi": 3},
+    {"kod": "HUM311", "ad": "Major Works of Literature: The World Before Modernity", "kredi": 3},
+    {"kod": "IE303", "ad": "Decision Economics", "kredi": 3},
+    {"kod": "IE305", "ad": "Simulation", "kredi": 3},
+    {"kod": "IE311", "ad": "Operations Research I", "kredi": 3},
+    {"kod": "IE312", "ad": "Operations Research II", "kredi": 3},
+    {"kod": "IE405", "ad": "Decision Analysis", "kredi": 3},
+    {"kod": "IE791", "ad": "Directed Research I", "kredi": 3},
+    {"kod": "IT535", "ad": "Mobile Programming", "kredi": 3},
+    {"kod": "IT566", "ad": "IT Governance", "kredi": 3},
+    {"kod": "IT580", "ad": "Special Topics in Information Technologies I", "kredi": 3},
+    {"kod": "IF100", "ad": "Computational Approaches to Problem Solving", "kredi": 3},
+    {"kod": "MGMT402", "ad": "Entrepreneurship", "kredi": 3},
+    {"kod": "MGMT499", "ad": "Independent Study", "kredi": 3},
+    {"kod": "MFE791", "ad": "Directed Research I", "kredi": 3},
+    {"kod": "MFE792", "ad": "Directed Research II", "kredi": 3},
+    {"kod": "MATH101", "ad": "Calculus I", "kredi": 3},
+    {"kod": "MATH102", "ad": "Calculus II", "kredi": 3},
+    {"kod": "MATH201", "ad": "Linear Algebra", "kredi": 3},
+    {"kod": "MATH202", "ad": "Differential Equations", "kredi": 3},
+    {"kod": "MATH203", "ad": "Introduction to Probability", "kredi": 3},
+    {"kod": "MATH204", "ad": "Discrete Mathematics", "kredi": 3},
+    {"kod": "MATH306", "ad": "Statistical Modelling", "kredi": 3},
+    {"kod": "MATH591", "ad": "Directed Research", "kredi": 3},
+    {"kod": "BIO591", "ad": "Directed Research", "kredi": 3},
+    {"kod": "NS101", "ad": "Science of Nature I", "kredi": 4},
+    {"kod": "NS102", "ad": "Science of Nature II", "kredi": 4},
+    {"kod": "PHYS591", "ad": "Directed Research", "kredi": 3},
+    {"kod": "PHYS791", "ad": "Directed Research I", "kredi": 3},
+    {"kod": "PSY201", "ad": "Mind and Behavior", "kredi": 3},
+    {"kod": "SEC511", "ad": "Cyber Security Planning and Management", "kredi": 3},
+    {"kod": "SEC512", "ad": "Advanced Malware and Code Analysis", "kredi": 3},
+    {"kod": "SPS101", "ad": "Humanity and Society I", "kredi": 3},
+    {"kod": "SPS102", "ad": "Humanity and Society II", "kredi": 3},
+    {"kod": "SPS303", "ad": "Law and Ethics", "kredi": 3},
+    {"kod": "TLL101", "ad": "Turkish Language and Literature I", "kredi": 2},
+    {"kod": "TLL102", "ad": "Turkish Language and Literature II", "kredi": 2},
+    {"kod": "VA328", "ad": "Digital and Photographic Imaging", "kredi": 3},
+    {"kod": "PROJ201", "ad": "Undergraduate Project Course", "kredi": 1},
+]
+
+DERS_KREDILERI = {d["kod"]: d["kredi"] for d in DERSLER}
+
+HARF_KATSAYI = {
+    "A": 4.0, "A-": 3.7,
+    "B+": 3.3, "B": 3.0, "B-": 2.7,
+    "C+": 2.3, "C": 2.0, "C-": 1.7,
+    "D+": 1.3, "D": 1.0,
+    "F": 0.0,
+}
+
+# --- HARF NOTU BAREMLERİ (ders bazlı sınav hesaplaması için) ---
+def harf_notu_hesapla(ders, puan):
+    puan = round(puan, 2)
+    if ders == "NS101":
+        if puan >= 90: return "A"
+        if puan >= 85: return "A-"
+        if puan >= 80: return "B+"
+        if puan >= 75: return "B"
+        if puan >= 70: return "B-"
+        if puan >= 65: return "C+"
+        if puan >= 60: return "C"
+        if puan >= 55: return "C-"
+        if puan >= 50: return "D+"
+        if puan >= 45: return "D"
+        return "F"
+    elif ders == "HIST191":
+        if puan >= 89.45: return "A"
+        if puan >= 85.45: return "A-"
+        if puan >= 81.45: return "B+"
+        if puan >= 77.45: return "B"
+        if puan >= 73.45: return "B-"
+        if puan >= 69.45: return "C+"
+        if puan >= 65.45: return "C"
+        if puan >= 61.45: return "C-"
+        if puan >= 57.45: return "D+"
+        if puan >= 53.45: return "D"
+        return "F"
+    else:
+        if puan >= 90: return "A"
+        if puan >= 86: return "A-"
+        if puan >= 82: return "B+"
+        if puan >= 78: return "B"
+        if puan >= 74: return "B-"
+        if puan >= 70: return "C+"
+        if puan >= 66: return "C"
+        if puan >= 62: return "C-"
+        if puan >= 58: return "D+"
+        if puan >= 54: return "D"
+        return "F"
+
+@app.route('/')
+def ana_sayfa(): return render_template('index.html')
+
+@app.route('/ders-sec')
+def ders_sec(): return render_template('ders_sec.html')
+
+@app.route('/gpa')
+def gpa_sayfasi():
+    return render_template('gpa.html', dersler=DERSLER, harfler=HARF_KATSAYI)
+
+@app.route('/hesapla-gpa', methods=['POST'])
+def hesapla_gpa():
+    sayi = int(request.form.get('ders_sayisi', 0))
+    toplam_puan = 0
+    toplam_kredi = 0
+    detay = []
+
+    for i in range(1, sayi + 1):
+        kod = request.form.get(f'ders_kod_{i}')
+        harf = request.form.get(f'ders_harf_{i}')
+        if kod and harf and kod in DERS_KREDILERI and harf in HARF_KATSAYI:
+            kredi = DERS_KREDILERI[kod]
+            katsayi = HARF_KATSAYI[harf]
+            toplam_puan += katsayi * kredi
+            toplam_kredi += kredi
+            detay.append({"ders": kod, "harf": harf, "kredi": kredi, "katsayi": katsayi})
+
+    if toplam_kredi == 0:
+        return render_template('gpa_sonuc.html', hata=True)
+
+    donem_gpa = round(toplam_puan / toplam_kredi, 2)
+
+    kumulatif_gpa = None
+    eski_cgpa_raw = request.form.get('eski_cgpa')
+    eski_kredi_raw = request.form.get('eski_kredi')
+
+    if eski_cgpa_raw and eski_kredi_raw:
+        try:
+            eski_cgpa = float(eski_cgpa_raw)
+            eski_kredi = float(eski_kredi_raw)
+            if eski_kredi > 0:
+                yeni_toplam_puan = (eski_cgpa * eski_kredi) + toplam_puan
+                yeni_toplam_kredi = eski_kredi + toplam_kredi
+                kumulatif_gpa = round(yeni_toplam_puan / yeni_toplam_kredi, 2)
+        except ValueError:
+            pass
+
+    return render_template(
+        'gpa_sonuc.html', hata=False,
+        gpa=donem_gpa, toplam_kredi=toplam_kredi, detay=detay,
+        kumulatif_gpa=kumulatif_gpa
+    )
+
+@app.route('/syllabus', methods=['GET'])
+def syllabus():
+    ders = request.args.get('ders')
+    if ders == "SPS101": return render_template('sps101.html')
+    if ders == "NS101": return render_template('ns101.html')
+    if ders == "HIST191": return render_template('hist191.html')
+    if ders == "IF100": return render_template('if100.html')
+    if ders == "TLL101": return render_template('tll101.html')
+    if ders == "MATH101": return render_template('math101.html')
+    return "Bu ders yapım aşamasında!"
+
+@app.route('/hesapla-sps101', methods=['POST'])
+def hesapla_sps101():
+    mt1 = float(request.form['mt1']); mt2 = float(request.form['mt2'])
+    gs = float(request.form['gs']); rp = float(request.form['rp'])
+    gts = [float(request.form[f'gt{i}']) for i in range(1, 7)]
+    gts.remove(min(gts))
+    bonus = float(request.form['bonus_q1']) + float(request.form['bonus_q2']) + float(request.form['bonus_ic'])
+    toplam = (min(mt1, 100)/4.0) + (min(mt2, 100)/4.0) + gs + rp + sum(gts) + bonus
+    return render_template('sonuc.html', puan=round(toplam, 2), harf_notu=harf_notu_hesapla("SPS101", toplam))
+
+@app.route('/hesapla-ns101', methods=['POST'])
+def hesapla_ns101():
+    mt = float(request.form['mt1']); fin = float(request.form['final'])
+    sinav_puan = ((mt + fin) / 2) * 0.65
+    vl = float(request.form['vl']); ale = float(request.form['ale'])
+    quizler = sorted([float(request.form[f'q{i}']) for i in range(1, 7)])
+    rec_puan = (sum(quizler[3:]) / 3)
+    hws = sorted([float(request.form[f'h{i}']) for i in range(1, 7)])
+    hw_puan = (sum(hws[3:]) / 3) * 0.5
+    toplam = sinav_puan + vl + ale + rec_puan + hw_puan
+    return render_template('sonuc.html', puan=round(toplam, 2), harf_notu=harf_notu_hesapla("NS101", toplam))
+
+@app.route('/hesapla-hist191', methods=['POST'])
+def hesapla_hist191():
+    mt = float(request.form['mt'])
+    fin = float(request.form['final'])
+    q1 = float(request.form['q1'])
+    q2 = float(request.form['q2'])
+    bonus = float(request.form['bonus'])
+
+    mt_puan = (min(mt, 100) / 100) * 40
+    fin_puan = (min(fin, 100) / 100) * 40
+
+    toplam = min(mt_puan + fin_puan + q1 + q2 + bonus, 100)
+
+    return render_template('sonuc.html', puan=round(toplam, 2), harf_notu=harf_notu_hesapla("HIST191", toplam))
+
+@app.route('/hesapla-if100', methods=['POST'])
+def hesapla_if100():
+    mt = float(request.form['mt'])
+    fin = float(request.form['final'])
+    att = float(request.form['attendance'])
+
+    mt_puan = (min(mt, 100) / 100) * 45
+    fin_puan = (min(fin, 100) / 100) * 45
+    att_puan = min(att, 10)
+
+    toplam = round(mt_puan + fin_puan + att_puan, 2)
+
+    return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=True, bonus_uyari=True)
+
+@app.route('/hesapla-tll101', methods=['POST'])
+def hesapla_tll101():
+    katilim = float(request.form['katilim'])
+    mt_puan = min(float(request.form['mt']), 20)
+    fin_puan = min(float(request.form['final']), 30)
+    tez = float(request.form['tez'])
+
+    kisa_quizler = sorted([float(request.form[f'kq{i}']) for i in range(1, 6)], reverse=True)
+    kisa_quiz_puan = sum(kisa_quizler[:4])
+
+    uzun_quizler = [float(request.form[f'uq{i}']) for i in range(1, 3)]
+    uzun_quiz_puan = sum(uzun_quizler)
+
+    bonus = float(request.form.get('bonus', 0))
+
+    toplam = katilim + mt_puan + fin_puan + tez + kisa_quiz_puan + uzun_quiz_puan + bonus
+    toplam = min(round(toplam, 2), 100)
+
+    return render_template('sonuc.html', puan=toplam, harf_notu=harf_notu_hesapla("TLL101", toplam))
+
+@app.route('/hesapla-math101', methods=['POST'])
+def hesapla_math101():
+    mt1 = min(float(request.form['mt1']), 54)
+    mt2 = min(float(request.form['mt2']), 54)
+    fin = min(float(request.form['final']), 80)
+
+    mt1_puan = mt1 / 2
+    mt2_puan = mt2 / 2
+    fin_puan = fin / 2
+
+    recitation_katilim = min(float(request.form['recitation']), 8)
+    recitation_puan = (recitation_katilim / 8) * 6
+
+    bonus = float(request.form.get('bonus', 0))
+
+    toplam = round(mt1_puan + mt2_puan + fin_puan + recitation_puan + bonus, 2)
+
+    return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=True)
+
+@app.route('/gizlilik-politikasi')
+def gizlilik():
+    return render_template('gizlilik.html')
+
+@app.errorhandler(404)
+def sayfa_bulunamadi(e):
+    return render_template('hata.html', kod=404, mesaj="Aradığın sayfa bulunamadı."), 404
+
+@app.errorhandler(500)
+def sunucu_hatasi(e):
+    return render_template('hata.html', kod=500, mesaj="Bir şeyler ters gitti. Girdiğin değerleri kontrol edip tekrar dener misin?"), 500
+
+if __name__ == '__main__':
+    import os
+    port = int(os.environ.get('PORT', 8080))
+    app.run(host='0.0.0.0', port=port)

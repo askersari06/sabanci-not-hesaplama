@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sabancı Not Hesaplama</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif; margin: 0; min-height: 100vh;
+            background: linear-gradient(180deg, #dfe7f2 0%, #f0f2f5 320px, #f0f2f5 100%);
+        }
+
+        .page-wrap { max-width: 1200px; margin: 0 auto; padding: 50px 20px 0; }
+
+        /* Hero kartı */
+        .hero {
+    background: white; padding: 44px 40px; border-radius: 22px;
+    box-shadow: 0 16px 40px rgba(0,40,85,0.14);
+    text-align: center; margin-bottom: 26px;
+    border-top: 6px solid #002855;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+        .logo-img { width: 360px; margin-bottom: 6px; mix-blend-mode: multiply; }
+        .subtitle-wrap { display: inline-block; margin-bottom: 28px; }
+        .subtitle { color: #555; font-size: 15px; font-weight: 600; }
+        .subtitle-accent { width: 46px; height: 3px; background: #e6a817; border-radius: 3px; margin: 8px auto 0; }
+
+        .secim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 620px) { .secim-grid { grid-template-columns: 1fr; } }
+
+        .option-btn {
+            display: block; padding: 26px 22px;
+            background: #f8f9fb; border: 2px solid #eef2f7; border-radius: 16px;
+            color: #002855; text-decoration: none; font-weight: 700; font-size: 16px;
+            transition: 0.25s ease;
+        }
+        .option-btn:hover { background: #002855; color: white; border-color: #002855; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,40,85,0.25); }
+        .option-desc { display: block; font-weight: 400; font-size: 12.5px; color: #888; margin-top: 6px; }
+        .option-btn:hover .option-desc { color: #cfd8e3; }
+
+        /* Genel bölüm kartı */
+        .section-card {
+            background: white; padding: 30px 32px; border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,40,85,0.08);
+            border: 1px solid #edf1f7;
+            margin-bottom: 22px;
+        }
+        .section-title { color: #002855; font-size: 16px; font-weight: 800; margin-bottom: 20px; text-align: center; }
+
+        /* Ders rozetleri */
+        .ders-badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .badge { padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .badge.hazir { background: #e8f5e9; color: #1b5e20; }
+        .badge.hazir:hover { background: #d5ecd7; }
+        .badge.yakinda { background: #fff3e0; color: #954f00; }
+        .badge .nokta { width: 8px; height: 8px; border-radius: 50%; }
+        .badge.hazir .nokta { background: #2e7d32; }
+        .badge.yakinda .nokta { background: #e6a817; }
+
+        /* SSS - iki sütun */
+        .sss-columns { column-count: 2; column-gap: 34px; }
+        @media (max-width: 700px) { .sss-columns { column-count: 1; } }
+        details { border-bottom: 1px solid #eef2f7; padding: 13px 0; break-inside: avoid; }
+        .sss-columns details { display: inline-block; width: 100%; }
+        summary { cursor: pointer; font-weight: 700; color: #002855; font-size: 13.5px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        summary::-webkit-details-marker { display: none; }
+        summary::after { content: '+'; font-size: 18px; color: #b8c0cc; flex-shrink: 0; transition: 0.2s; }
+        details[open] summary::after { content: '−'; color: #e6a817; }
+        details p { font-size: 12.5px; color: #555; margin-top: 10px; margin-bottom: 0; line-height: 1.65; }
+
+        /* Footer - tam genişlik lacivert şerit */
+        .footer-band { background: #002855; margin-top: 34px; padding: 42px 20px 32px; }
+        .footer-inner { max-width: 1200px; margin: 0 auto; text-align: center; }
+        .footer-inner .uyari { font-size: 12px; color: #b8c4d6; line-height: 1.7; margin-bottom: 24px; max-width: 650px; margin-left: auto; margin-right: auto; }
+        .footer-row { display: flex; justify-content: center; align-items: center; gap: 30px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+        .footer-row .item { font-size: 13px; color: #dbe3ef; }
+        .footer-row a { color: white; text-decoration: none; font-weight: 700; }
+        .footer-row a:hover { text-decoration: underline; }
+        .copyright { font-size: 11px; color: #7d8ea8; }
+    </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+    <!-- HERO / ANA SEÇİM -->
+    <div class="hero">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Sabancı Üniversitesi" class="logo-img">
+        <div class="subtitle-wrap">
+            <div class="subtitle">Ne yapmak istiyorsun?</div>
+            <div class="subtitle-accent"></div>
+        </div>
+
+        <div class="secim-grid">
+            <a href="/gpa" class="option-btn">
+                Genel Ortalama (GPA) Hesapla
+                <span class="option-desc">Aldığın derslerin harf notlarını gir, ağırlıklı ortalamanı gör</span>
+            </a>
+
+            <a href="/ders-sec" class="option-btn">
+                Ders Bazlı Dönem Sonu Notu Hesapla
+                <span class="option-desc">Bir dersin sınav/quiz notlarını gir, harf notunu tahmin et</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- DESTEKLENEN DERSLER -->
+    <div class="section-card">
+        <div class="section-title">Desteklenen Dersler (Ders Bazlı Hesaplama)</div>
+        <div class="ders-badges">
+            <div class="badge hazir"><span class="nokta"></span> SPS101</div>
+            <div class="badge hazir"><span class="nokta"></span> HIST191</div>
+            <div class="badge hazir"><span class="nokta"></span> IF100</div>
+            <div class="badge hazir"><span class="nokta"></span> TLL101</div>
+            <div class="badge hazir"><span class="nokta"></span> MATH101</div>
+            <div class="badge yakinda"><span class="nokta"></span> NS101 (düzeltiliyor)</div>
+        </div>
+    </div>
+
+    <!-- SSS -->
+    <div class="section-card">
+        <div class="section-title">Sık Sorulan Sorular</div>
+
+        <div class="sss-columns">
+            <details>
+                <summary>Bu site resmi bir Sabancı Üniversitesi sitesi mi?</summary>
+                <p>Hayır, bu site Sabancı Üniversitesi ile resmi bir bağlantısı olmayan, öğrenciler tarafından geliştirilen bağımsız bir projedir.</p>
+            </details>
+
+            <details>
+                <summary>Notlarım kaydediliyor mu, biriyle paylaşılıyor mu?</summary>
+                <p>Hayır, girdiğin notlar hiçbir yerde saklanmıyor. Hesaplama anında yapılıp sonuç gösteriliyor, ardından hiçbir veri tutulmuyor.</p>
+            </details>
+
+            <details>
+                <summary>GPA nasıl hesaplanıyor?</summary>
+                <p>Her dersin kredisi ile aldığın harf notunun katsayısı çarpılır, tüm derslerin toplamı toplam krediye bölünür. İstersen mevcut kümülatif GPA'ini de girerek güncellenmiş kümülatif ortalamanı görebilirsin.</p>
+            </details>
+
+            <details>
+                <summary>Hangi dersler destekleniyor?</summary>
+                <p>Ders bazlı dönem sonu notu hesaplama şu an SPS101, HIST191, IF100, TLL101 ve MATH101 için tam olarak çalışıyor. Diğer dersler zamanla eklenecek. GPA hesaplama ise çok daha geniş bir ders listesini kapsıyor.</p>
+            </details>
+
+            <details>
+                <summary>Ders bazlı hesaplama ile GPA hesaplama arasındaki fark ne?</summary>
+                <p>Ders bazlı hesaplama, tek bir dersin sınav/quiz notlarını girerek o dersin dönem sonu notunu tahmin eder. GPA hesaplama ise birden fazla dersin harf notunu ve kredisini kullanarak genel/dönemlik ortalamanı hesaplar.</p>
+            </details>
+
+            <details>
+                <summary>Hata bulursam ya da eksik bir ders varsa ne yapmalıyım?</summary>
+                <p>Aşağıdaki e-posta adresinden bize ulaşabilirsin, geri bildirimlerin siteyi geliştirmemize yardımcı olur.</p>
+            </details>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOOTER: tam genişlik lacivert şerit -->
+<div class="footer-band">
+    <div class="footer-inner">
+        <div class="uyari">
+            ⚠️ Bu site Sabancı Üniversitesi'nin resmi bir hizmeti değildir. Hesaplama sonuçları yalnızca bilgilendirme amaçlıdır; resmi notların için her zaman SUCourse'u referans al.
+        </div>
+        <div class="footer-row">
+    <div class="item">📧 <a href="mailto:askersari06@gmail.com">askersari06@gmail.com</a></div>
+    <div class="item">Yapımcı: <a href="https://www.linkedin.com/in/as%C4%B1m-kerem-sar%C4%B1-847191384/" target="_blank" rel="noopener noreferrer">Asım Kerem Sarı</a></div>
+    <div class="item"><a href="/gizlilik-politikasi">Gizlilik Politikası</a></div>
+</div>
+        <div class="copyright">© 2026 Sabancı Not Hesaplama</div>
+    </div>
+</div>
+
+</body>
+</html>

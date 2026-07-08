@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SÜ | Ders Seç</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.15); max-width: 450px; width: 100%; text-align: center; }
+        .logo { color: #002855; font-weight: 800; font-size: 24px; margin-bottom: 10px; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 14px; }
+        select { width: 100%; padding: 14px; border: 2px solid #eef2f7; border-radius: 12px; font-size: 15px; cursor: pointer; }
+        button { width: 100%; padding: 16px; background: #002855; color: white; border: none; border-radius: 12px; margin-top: 25px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #004080; }
+        /* Yeni Eklenen Uyarı Kısmı */
+        .disclaimer { margin-top: 25px; font-size: 11px; color: #888; line-height: 1.4; border-top: 1px solid #f0f0f0; padding-top: 15px; }
+        .back-link { display: block; margin-top: 20px; color: #888; font-size: 13px; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo">Ders Bazlı Dönem Sonu Notu Hesapla</div>
+    <div class="subtitle">Notunu hesaplamak istediğin dersi seç:</div>
+
+    <form action="/syllabus" method="GET">
+        <select name="ders" required>
+            <option value="" disabled selected>Ders Seçiniz...</option>
+            <option value="SPS101">SPS 101 - Humanity and Society I</option>
+            <option value="MATH101">MATH 101 - Calculus I</option>
+            <option value="NS101">NS 101 - Science of Nature I</option>
+            <option value="HIST191">HIST 191 - Principles of Atatürk I</option>
+            <option value="TLL101">TLL 101 - Turkish Language and Literature I</option>
+            <option value="IF100">IF 100 - Comput. Approac. to Prob. Solving</option>
+        </select>
+
+        <button type="submit">Hesaplamaya Başla</button>
+        
+        <!-- Uyarı Metni Burada -->
+        <div class="disclaimer">
+            * Ders bazlı hesaplamalar 2025-2026 akademik yılı syllabus verileri referans alınarak yapılmıştır. Resmi sonuçlarınız için SUCourse sistemini takip ediniz.
+        </div>
+    </form>
+    
+    <a href="/" class="back-link">← Ana sayfaya dön</a>
+</div>
+</body>
+</html>

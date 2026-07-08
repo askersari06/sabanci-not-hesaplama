@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>GPA Hesapla | Academic Hub</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; padding: 40px 20px; display: flex; justify-content: center; margin: 0; }
+        .container { background: white; padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.15); max-width: 520px; width: 100%; border-top: 8px solid #002855; }
+        h2 { color: #002855; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 13px; }
+
+        /* Adım 1 */
+        #adim1 { text-align: center; }
+        #adim1 input[type="number"] { width: 100%; padding: 14px; border: 2px solid #eef2f7; border-radius: 12px; font-size: 15px; box-sizing: border-box; margin-bottom: 15px; text-align: center; }
+
+        .cgpa-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #444; margin-bottom: 15px; text-align: left; cursor: pointer; }
+        .cgpa-toggle input { width: auto; }
+        #cgpaAlanlari { display: none; margin-bottom: 15px; background: #f8f9fa; padding: 15px; border-radius: 12px; border: 1px dashed #002855; }
+        #cgpaAlanlari input { width: 100%; padding: 12px; border: 2px solid #eef2f7; border-radius: 10px; box-sizing: border-box; margin-bottom: 10px; font-size: 14px; }
+        #cgpaAlanlari input:last-child { margin-bottom: 0; }
+        .cgpa-hint { font-size: 11px; color: #888; text-align: left; margin-top: -6px; margin-bottom: 10px; }
+
+        /* Adım 2 */
+        .ders-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-start; }
+        .autocomplete-wrapper { position: relative; flex: 1; }
+        .ders-arama { width: 100%; padding: 12px; border: 2px solid #eef2f7; border-radius: 10px; font-size: 14px; box-sizing: border-box; }
+        .ders-arama:focus { border-color: #002855; outline: none; }
+        .autocomplete-list { position: absolute; top: 105%; left: 0; right: 0; background: white; border: 1px solid #eef2f7; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.12); max-height: 220px; overflow-y: auto; z-index: 10; display: none; }
+        .autocomplete-item { padding: 10px 12px; cursor: pointer; text-align: left; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
+        .autocomplete-item:hover { background: #f0f2f5; }
+        .autocomplete-item .kod { font-weight: 700; color: #002855; }
+        .autocomplete-item .ad { color: #888; font-size: 11px; }
+        .harf-select { width: 90px; padding: 12px; border: 2px solid #eef2f7; border-radius: 10px; font-size: 14px; }
+
+        button { width: 100%; padding: 16px; background-color: #002855; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.3s; }
+        button:hover { background: #004080; }
+        .back-link { display: block; margin-top: 15px; text-align: center; color: #888; font-size: 13px; text-decoration: none; }
+        #adim2 { display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>GPA Hesapla</h2>
+    <div class="subtitle">Aldığın ders sayısını gir, sonra her ders için not gir</div>
+
+    <!-- ADIM 1: Kaç ders + opsiyonel kümülatif bilgi -->
+    <div id="adim1">
+        <input type="number" id="dersSayisiInput" min="1" max="40" placeholder="Bu dönem kaç ders aldın?">
+
+        <label class="cgpa-toggle">
+            <input type="checkbox" id="cgpaToggle" onchange="cgpaAlanGoster()">
+            Kümülatif GPA'mı da güncellemek istiyorum
+        </label>
+
+        <div id="cgpaAlanlari">
+            <input type="number" step="0.01" min="0" max="4" id="eskiCgpaInput" placeholder="Mevcut CGPA'in (örn: 3.42)">
+            <input type="number" step="0.01" min="0" id="eskiKrediInput" placeholder="Şu ana kadar tamamladığın toplam kredi (örn: 30)">
+            <div class="cgpa-hint">Bu bilgileri SUCourse / transkriptinden görebilirsin.</div>
+        </div>
+
+        <button type="button" onclick="satirlariOlustur()">Devam Et</button>
+    </div>
+
+    <!-- ADIM 2: Ders + not satırları -->
+    <div id="adim2">
+        <form action="/hesapla-gpa" method="POST" id="gpaForm">
+            <input type="hidden" name="ders_sayisi" id="dersSayisiHidden">
+            <input type="hidden" name="eski_cgpa" id="eskiCgpaHidden">
+            <input type="hidden" name="eski_kredi" id="eskiKrediHidden">
+            <div id="satirlarContainer"></div>
+            <button type="submit">GPA'mı Hesapla</button>
+        </form>
+    </div>
+
+    <a href="/" class="back-link">← Ana sayfaya dön</a>
+</div>
+
+<script>
+    const DERSLER = {{ dersler|tojson }};
+    const HARFLER = {{ harfler.keys()|list|tojson }};
+
+    function cgpaAlanGoster() {
+        const acikMi = document.getElementById('cgpaToggle').checked;
+        document.getElementById('cgpaAlanlari').style.display = acikMi ? 'block' : 'none';
+    }
+
+    function satirlariOlustur() {
+        const sayi = parseInt(document.getElementById('dersSayisiInput').value);
+        if (!sayi || sayi < 1) { alert('Lütfen geçerli bir ders sayısı gir.'); return; }
+
+        document.getElementById('dersSayisiHidden').value = sayi;
+        document.getElementById('eskiCgpaHidden').value = document.getElementById('eskiCgpaInput').value;
+        document.getElementById('eskiKrediHidden').value = document.getElementById('eskiKrediInput').value;
+
+        const container = document.getElementById('satirlarContainer');
+        container.innerHTML = '';
+
+        for (let i = 1; i <= sayi; i++) {
+            const row = document.createElement('div');
+            row.className = 'ders-row';
+            row.innerHTML = `
+                <div class="autocomplete-wrapper">
+                    <input type="text" class="ders-arama" placeholder="Ders ara (örn: SPS101)" autocomplete="off"
+                        oninput="filtrele(this, ${i})" onfocus="filtrele(this, ${i})">
+                    <input type="hidden" name="ders_kod_${i}" id="kod_${i}" required>
+                    <div class="autocomplete-list" id="liste_${i}"></div>
+                </div>
+                <select class="harf-select" name="ders_harf_${i}" required>
+                    <option value="" disabled selected>Not</option>
+                    ${HARFLER.map(h => `<option value="${h}">${h}</option>`).join('')}
+                </select>
+            `;
+            container.appendChild(row);
+        }
+
+        document.getElementById('adim1').style.display = 'none';
+        document.getElementById('adim2').style.display = 'block';
+
+        document.addEventListener('click', function(e) {
+            document.querySelectorAll('.autocomplete-list').forEach(list => {
+                if (!list.parentElement.contains(e.target)) list.style.display = 'none';
+            });
+        });
+    }
+
+    function filtrele(input, index) {
+        const q = input.value.trim().toLowerCase();
+        const liste = document.getElementById('liste_' + index);
+
+        let sonuclar = DERSLER.filter(d =>
+            d.kod.toLowerCase().includes(q) || d.ad.toLowerCase().includes(q)
+        );
+
+        sonuclar.sort((a, b) => {
+            const aBaslar = a.kod.toLowerCase().startsWith(q) ? 0 : 1;
+            const bBaslar = b.kod.toLowerCase().startsWith(q) ? 0 : 1;
+            if (aBaslar !== bBaslar) return aBaslar - bBaslar;
+            return a.kod.localeCompare(b.kod);
+        });
+
+        sonuclar = sonuclar.slice(0, 8);
+
+        if (sonuclar.length === 0 || q.length === 0) {
+            liste.innerHTML = '';
+            liste.style.display = 'none';
+            if (q.length === 0) { document.getElementById('kod_' + index).value = ''; }
+            return;
+        }
+
+        liste.innerHTML = sonuclar.map(d =>
+            `<div class="autocomplete-item" onclick="secDers(${index}, '${d.kod}', '${d.ad.replace(/'/g, "\\'")}')">
+                <div class="kod">${d.kod}</div>
+                <div class="ad">${d.ad}</div>
+            </div>`
+        ).join('');
+        liste.style.display = 'block';
+    }
+
+    function secDers(index, kod, ad) {
+        const rows = document.querySelectorAll('.ders-row');
+        const input = rows[index - 1].querySelector('.ders-arama');
+        input.value = kod + ' - ' + ad;
+        document.getElementById('kod_' + index).value = kod;
+        document.getElementById('liste_' + index).style.display = 'none';
+    }
+</script>
+</body>
+</html>

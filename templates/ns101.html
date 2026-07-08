@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>NS 101 Hesaplayıcı</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; padding: 40px 20px; display: flex; justify-content: center; }
+        .container { background-color: white; padding: 35px; border-radius: 16px; box-shadow: 0 4px 25px rgba(0,0,0,0.08); max-width: 500px; width: 100%; border-top: 10px solid #002855; }
+        h2 { color: #002855; text-align: center; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: 600; font-size: 13px; color: #444; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .note { font-size: 11px; color: #888; font-style: italic; }
+        button { width: 100%; padding: 15px; background-color: #002855; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>NS 101 Hesaplayıcı</h2>
+    <form action="/hesapla-ns101" method="POST">
+        <input type="number" name="mt1" placeholder="Midterm 1" step="0.01" required>
+        <input type="number" name="final" placeholder="Final" step="0.01" required>
+        <input type="number" name="vl" placeholder="Virtual Lecture (10 üzerinden)" step="0.01" required>
+        <input type="number" name="ale" placeholder="ALE (TopHat - 10 üzerinden)" step="0.01" required>
+        
+        <label style="margin-top:20px;">Recitation Quizler (Her biri 10 üzerinden):</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            <input type="number" name="q1" placeholder="Quiz 1" required>
+            <input type="number" name="q2" placeholder="Quiz 2" required>
+            <input type="number" name="q3" placeholder="Quiz 3" required>
+            <input type="number" name="q4" placeholder="Quiz 4" required>
+            <input type="number" name="q5" placeholder="Quiz 5" required>
+            <input type="number" name="q6" placeholder="Quiz 6" required>
+        </div>
+
+        <label style="margin-top:20px;">Homeworkler (Her biri 5 üzerinden):</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            <input type="number" name="h1" placeholder="HW 1" required>
+            <input type="number" name="h2" placeholder="HW 2" required>
+            <input type="number" name="h3" placeholder="HW 3" required>
+            <input type="number" name="h4" placeholder="HW 4" required>
+            <input type="number" name="h5" placeholder="HW 5" required>
+            <input type="number" name="h6" placeholder="HW 6" required>
+        </div>
+        <button type="submit">Hesapla</button>
+    </form>
+</div>
+</body>
+</html>

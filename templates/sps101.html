@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SPS 101 Hesaplayıcı</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; padding: 40px 20px; display: flex; justify-content: center; }
+        .container {
+            background-color: white; padding: 35px; border-radius: 16px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.08);
+            max-width: 500px; width: 100%; border-top: 10px solid #002855;
+        }
+        h2 { color: #002855; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 4px; font-weight: 600; color: #444; font-size: 13px; }
+        input[type="number"] {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;
+            box-sizing: border-box; font-size: 14px;
+        }
+        input:focus { border-color: #002855; outline: none; }
+        .bonus-box { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-top: 20px; border: 1px dashed #002855; }
+        button {
+            width: 100%; padding: 14px; background-color: #002855; color: white;
+            border: none; border-radius: 8px; font-size: 16px; cursor: pointer;
+            font-weight: bold; margin-top: 20px; transition: background 0.3s;
+        }
+        button:hover { background-color: #004080; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>SPS 101 Hesaplayıcı</h2>
+    <div class="subtitle">Dönem sonu notunu hesaplamak için bilgileri giriniz</div>
+    
+    <form action="/hesapla-sps101" method="POST">
+        <div class="form-group"><label>Midterm 1:</label><input type="number" name="mt1" step="0.01" required></div>
+        <div class="form-group"><label>Midterm 2:</label><input type="number" name="mt2" step="0.01" required></div>
+        <div class="form-group"><label>Guided Summary:</label><input type="number" name="gs" step="0.01" required></div>
+        <div class="form-group"><label>Research Paper:</label><input type="number" name="rp" step="0.01" required></div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group"><label>GT 1:</label><input type="number" name="gt1" step="0.01" required></div>
+            <div class="form-group"><label>GT 2:</label><input type="number" name="gt2" step="0.01" required></div>
+            <div class="form-group"><label>GT 3:</label><input type="number" name="gt3" step="0.01" required></div>
+            <div class="form-group"><label>GT 4:</label><input type="number" name="gt4" step="0.01" required></div>
+            <div class="form-group"><label>GT 5:</label><input type="number" name="gt5" step="0.01" required></div>
+            <div class="form-group"><label>GT 6:</label><input type="number" name="gt6" step="0.01" required></div>
+        </div>
+
+        <div class="bonus-box">
+            <label>Bonus Quiz 1:</label><input type="number" name="bonus_q1" value="0" step="0.01" required>
+            <label>Bonus Quiz 2:</label><input type="number" name="bonus_q2" value="0" step="0.01" required>
+            <label>IC Workshop:</label><input type="number" name="bonus_ic" value="0" step="0.01" required>
+        </div>
+
+        <button type="submit">Hesapla</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>GPA Sonucun</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .result-card { background: white; padding: 40px; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,40,85,0.1); width: 100%; max-width: 420px; border-top: 10px solid #002855; }
+        h2 { color: #002855; margin-bottom: 5px; font-size: 18px; }
+        .etiket { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; }
+        .score { font-size: 64px; font-weight: 800; color: #002855; margin: 10px 0; }
+        .kredi-info { font-size: 13px; color: #888; margin-bottom: 25px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; text-align: left; }
+        th, td { padding: 8px; font-size: 13px; border-bottom: 1px solid #eef2f7; }
+        th { color: #888; font-weight: 600; }
+        td { color: #333; }
+        .cgpa-box { background: #f8f9fa; border: 1px dashed #002855; border-radius: 14px; padding: 20px; margin-top: 25px; }
+        .cgpa-box .etiket { margin-bottom: 8px; }
+        .cgpa-box .score { font-size: 44px; margin: 5px 0; }
+        .back-btn { display: inline-block; padding: 12px 24px; background: #f0f2f5; color: #002855; text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.3s; margin-top: 25px; }
+        .back-btn:hover { background: #e0e4e9; }
+        .hata { color: #c0392b; font-size: 15px; margin-bottom: 25px; }
+    </style>
+</head>
+<body>
+
+<div class="result-card">
+    {% if hata %}
+        <h2>Hesaplanamadı</h2>
+        <div class="hata">En az bir ders için harf notu seçmelisin.</div>
+    {% else %}
+        <div class="etiket">Bu Dönemlik Ortalama</div>
+        <h2>Bu Dönemki Notun</h2>
+        <div class="score">{{ gpa }}</div>
+        <div class="kredi-info">{{ toplam_kredi }} kredi üzerinden hesaplandı</div>
+        <table>
+            <tr><th>Ders</th><th>Not</th><th>Kredi</th></tr>
+            {% for d in detay %}
+            <tr>
+                <td>{{ d.ders }}</td>
+                <td>{{ d.harf }}</td>
+                <td>{{ d.kredi }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        {% if kumulatif_gpa is not none %}
+        <div class="cgpa-box">
+            <div class="etiket">Güncel Kümülatif Ortalaman (CGPA)</div>
+            <div class="score">{{ kumulatif_gpa }}</div>
+        </div>
+        {% endif %}
+    {% endif %}
+    <a href="/gpa" class="back-btn">← Yeniden Hesapla</a>
+</div>
+
+</body>
+</html>

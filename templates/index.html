@@ -7,9 +7,9 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', sans-serif; margin: 0; min-height: 100vh;
-            background: linear-gradient(180deg, #dfe7f2 0%, #f0f2f5 320px, #f0f2f5 100%);
-        }
+    font-family: 'Inter', sans-serif; margin: 0; min-height: 100vh;
+    background: #eaf1fa;
+}
 
         .page-wrap { max-width: 1200px; margin: 0 auto; padding: 50px 20px 0; }
 
@@ -29,9 +29,9 @@
         .subtitle { color: #555; font-size: 15px; font-weight: 600; }
         .subtitle-accent { width: 46px; height: 3px; background: #e6a817; border-radius: 3px; margin: 8px auto 0; }
 
-        .secim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-        @media (max-width: 620px) { .secim-grid { grid-template-columns: 1fr; } }
-
+        .secim-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+@media (max-width: 900px) { .secim-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .secim-grid { grid-template-columns: 1fr; } }
         .option-btn {
             display: block; padding: 26px 22px;
             background: #f8f9fb; border: 2px solid #eef2f7; border-radius: 16px;
@@ -95,30 +95,36 @@
             <div class="subtitle-accent"></div>
         </div>
 
-        <div class="secim-grid">
-            <a href="/gpa" class="option-btn">
-                Genel Ortalama (GPA) Hesapla
-                <span class="option-desc">Aldığın derslerin harf notlarını gir, ağırlıklı ortalamanı gör</span>
-            </a>
+       <div class="secim-grid">
+    <a href="/gpa" class="option-btn">
+        Genel Ortalama (GPA) Hesapla
+        <span class="option-desc">Aldığın derslerin harf notlarını gir, ağırlıklı ortalamanı gör</span>
+    </a>
 
-            <a href="/ders-sec" class="option-btn">
-                Ders Bazlı Dönem Sonu Notu Hesapla
-                <span class="option-desc">Bir dersin sınav/quiz notlarını gir, harf notunu tahmin et</span>
-            </a>
-        </div>
+    <a href="/ders-sec" class="option-btn">
+        Ders Bazlı Dönem Sonu Notu Hesapla
+        <span class="option-desc">Bir dersin sınav/quiz notlarını gir, harf notunu tahmin et</span>
+    </a>
+
+    <a href="/fdy" class="option-btn">
+        Hazırlık (FDY) Notu Hesapla
+        <span class="option-desc">Rotana göre geçme notunu hesapla</span>
+    </a>
+</div>
     </div>
 
     <!-- DESTEKLENEN DERSLER -->
     <div class="section-card">
         <div class="section-title">Desteklenen Dersler (Ders Bazlı Hesaplama)</div>
         <div class="ders-badges">
-            <div class="badge hazir"><span class="nokta"></span> SPS101</div>
-            <div class="badge hazir"><span class="nokta"></span> HIST191</div>
-            <div class="badge hazir"><span class="nokta"></span> IF100</div>
-            <div class="badge hazir"><span class="nokta"></span> TLL101</div>
-            <div class="badge hazir"><span class="nokta"></span> MATH101</div>
-            <div class="badge yakinda"><span class="nokta"></span> NS101 (düzeltiliyor)</div>
-        </div>
+    <a href="https://www.sabanciuniv.edu/en/aday-ogrenciler/lisans/ders-katalogu/course/SPS-101" target="_blank" rel="noopener noreferrer" class="badge hazir"><span class="nokta"></span> SPS101</a>
+    <a href="https://www.sabanciuniv.edu/en/aday-ogrenciler/lisans/ders-katalogu/course/HIST-191" target="_blank" rel="noopener noreferrer" class="badge hazir"><span class="nokta"></span> HIST191</a>
+    <a href="https://www.sabanciuniv.edu/en/aday-ogrenciler/lisans/ders-katalogu/course/IF-100" target="_blank" rel="noopener noreferrer" class="badge hazir"><span class="nokta"></span> IF100</a>
+    <a href="https://www.sabanciuniv.edu/en/aday-ogrenciler/lisans/ders-katalogu/course/TLL-101" target="_blank" rel="noopener noreferrer" class="badge hazir"><span class="nokta"></span> TLL101</a>
+    <a href="https://www.sabanciuniv.edu/en/aday-ogrenciler/lisans/ders-katalogu/course/MATH-101" target="_blank" rel="noopener noreferrer" class="badge hazir"><span class="nokta"></span> MATH101</a>
+    <a href="https://www.sabanciuniv.edu/en/aday-ogrenciler/lisans/ders-katalogu/course/NS-101" target="_blank" rel="noopener noreferrer" class="badge hazir"><span class="nokta"></span> NS101</a>
+</div>
+     
     </div>
 
     <!-- SSS -->
@@ -143,7 +149,7 @@
 
             <details>
                 <summary>Hangi dersler destekleniyor?</summary>
-                <p>Ders bazlı dönem sonu notu hesaplama şu an SPS101, HIST191, IF100, TLL101 ve MATH101 için tam olarak çalışıyor. Diğer dersler zamanla eklenecek. GPA hesaplama ise çok daha geniş bir ders listesini kapsıyor.</p>
+                <p>Ders bazlı dönem sonu notu hesaplama şu an SPS101, HIST191, IF100, TLL101, NS101 ve MATH101 için tam olarak çalışıyor. Diğer dersler zamanla eklenecek. GPA hesaplama ise çok daha geniş bir ders listesini kapsıyor.</p>
             </details>
 
             <details>

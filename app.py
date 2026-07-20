@@ -1,7 +1,6 @@
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
-
 # --- GPA HESAPLAMA VERİLERİ ---
 DERSLER = [
     {"kod": "AL102", "ad": "Academic Literacies", "kredi": 3},
@@ -270,7 +269,62 @@ def hesapla_math101():
     toplam = round(mt1_puan + mt2_puan + fin_puan + recitation_puan + bonus, 2)
 
     return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=True)
+@app.route('/fdy')
+def fdy_sayfasi():
+    return render_template('fdy.html')
 
+@app.route('/fdy-syllabus', methods=['GET'])
+def fdy_syllabus():
+    rota = request.args.get('rota')
+    if rota == "ROTA3":
+        return render_template('fdy_rota3.html')
+    if rota == "ROTA4":
+        return render_template('fdy_rota4.html')
+    return "Bu rota yapım aşamasında!"
+@app.route('/hesapla-fdy-rota4', methods=['POST'])
+def hesapla_fdy_rota4():
+    att1 = min(float(request.form['att1']), 100)
+    att2 = min(float(request.form['att2']), 100)
+    hp1 = min(float(request.form['hp1']), 100)
+    hp2 = min(float(request.form['hp2']), 100)
+    oa = min(float(request.form['oa']), 100)
+    le = min(float(request.form['le']), 100)
+    we = min(float(request.form['we']), 100)
+    lp = min(float(request.form['lp']), 100)
+    mt = min(float(request.form['mt']), 100)
+    fin = min(float(request.form['final']), 100)
+
+    toplam = (
+        att1 * 0.025 + att2 * 0.025 +
+        hp1 * 0.025 + hp2 * 0.025 +
+        oa * 0.11 + le * 0.07 + we * 0.18 +
+        lp * 0.05 + mt * 0.23 + fin * 0.26
+    )
+    toplam = round(toplam, 2)
+
+    return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=False)
+@app.route('/hesapla-fdy-rota3', methods=['POST'])
+def hesapla_fdy_rota3():
+    att1 = min(float(request.form['att1']), 100)
+    att2 = min(float(request.form['att2']), 100)
+    hp1 = min(float(request.form['hp1']), 100)
+    hp2 = min(float(request.form['hp2']), 100)
+    oa = min(float(request.form['oa']), 100)
+    le = min(float(request.form['le']), 100)
+    we = min(float(request.form['we']), 100)
+    lp = min(float(request.form['lp']), 100)
+    mt = min(float(request.form['mt']), 100)
+    fin = min(float(request.form['final']), 100)
+
+    toplam = (
+        att1 * 0.025 + att2 * 0.025 +
+        hp1 * 0.025 + hp2 * 0.025 +
+        oa * 0.11 + le * 0.07 + we * 0.18 +
+        lp * 0.05 + mt * 0.23 + fin * 0.26
+    )
+    toplam = round(toplam, 2)
+
+    return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=False)
 @app.route('/gizlilik-politikasi')
 def gizlilik():
     return render_template('gizlilik.html')

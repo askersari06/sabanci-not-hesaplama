@@ -49,6 +49,16 @@
             margin-top: 15px;
         }
         .back-btn:hover { background: #e0e4e9; }
+        .gecme-notu-etiket {
+    display: inline-block;
+    background: #fff8e6;
+    border: 1px dashed #e6a817;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #7a5c00;
+    margin-top: 8px;
+}
     </style>
 </head>
 <body>
@@ -65,11 +75,19 @@
         <div class="cizgi-uyari">
             📊 Bu ders çan sistemiyle değerlendirilir. Kesin harf notun, sınıfın genel performansına göre hoca tarafından belirlenir — burada gördüğün sadece ham puanın.
         </div>
-    {% endif %}
+    {% endif %}  
     {% if bonus_uyari %}
         <div class="bonus-uyari">
             ➕ Dönem içi bonus puanların (varsa) bu puana ayrıca eklenecektir.
         </div>
+    {% endif %}
+    {% if gecme_durumu is defined and gecme_durumu is not none %}
+        {% if gecme_durumu %}
+            <div class="grade" style="color: #1b7a1b;">✅ Geçti</div>
+        {% else %}
+            <div class="grade" style="color: #c0392b;">❌ Kaldı</div>
+        {% endif %}
+        <div class="gecme-notu-etiket">Geçme notu: {{ gecme_esigi }}</div>
     {% endif %}
 
     <a href="/" class="back-btn">← Yeni Hesaplama Yap</a>

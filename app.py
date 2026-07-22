@@ -1,3 +1,4 @@
+from functools import wraps
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
@@ -116,6 +117,52 @@ def harf_notu_hesapla(ders, puan):
         if puan >= 54: return "D"
         return "F"
 
+
+# --- FORM OKUMA / DOĞRULAMA YARDIMCILARI ---
+def form_float(alan):
+    """Formdan sayısal bir alan okur, boş/geçersizse anlaşılır bir hata fırlatır."""
+    ham = request.form.get(alan, '').strip()
+    if ham == '':
+        raise ValueError(f"'{alan}' alanı boş bırakılamaz.")
+    try:
+        return float(ham)
+    except ValueError:
+        raise ValueError(f"'{alan}' alanına geçerli bir sayı gir.")
+
+
+def form_float_opsiyonel(alan, varsayilan=0.0):
+    """Zorunlu olmayan sayısal alanlar için: boşsa varsayılanı döner."""
+    ham = request.form.get(alan, '').strip()
+    if ham == '':
+        return varsayilan
+    try:
+        return float(ham)
+    except ValueError:
+        raise ValueError(f"'{alan}' alanına geçerli bir sayı gir.")
+
+
+def sinirla(deger, en_yuksek=None, en_dusuk=0.0):
+    """Bir notun mantıksız (negatif ya da ilan edilen üst sınırın üstünde) olmasını engeller."""
+    if en_yuksek is not None:
+        deger = min(deger, en_yuksek)
+    return max(deger, en_dusuk)
+
+
+def hesaplama_hatasi_yakala(view):
+    """Eksik/geçersiz form girdilerini 500'e düşürmek yerine anlaşılır bir hata sayfasına yönlendirir."""
+    @wraps(view)
+    def sarmalayici(*args, **kwargs):
+        try:
+            return view(*args, **kwargs)
+        except (ValueError, KeyError) as hata:
+            mesaj = str(hata) if isinstance(hata, ValueError) and str(hata) else \
+                "Formu eksiksiz doldurduğundan ve tüm alanlara geçerli sayılar girdiğinden emin ol."
+            return render_template(
+                'hata.html', kod=400, mesaj=mesaj, geri_link=request.referrer or '/'
+            ), 400
+    return sarmalayici
+
+
 @app.route('/')
 def ana_sayfa(): return render_template('index.html')
 
@@ -127,8 +174,15 @@ def gpa_sayfasi():
     return render_template('gpa.html', dersler=DERSLER, harfler=HARF_KATSAYI)
 
 @app.route('/hesapla-gpa', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_gpa():
-    sayi = int(request.form.get('ders_sayisi', 0))
+    try:
+        sayi = int(request.form.get('ders_sayisi', 0))
+    except ValueError:
+        raise ValueError("Ders sayısı geçerli bir tam sayı olmalı.")
+    if sayi < 1 or sayi > 60:
+        raise ValueError("Ders sayısı 1 ile 60 arasında olmalı.")
+
     toplam_puan = 0
     toplam_kredi = 0
     detay = []
@@ -178,73 +232,88 @@ def syllabus():
     if ders == "IF100": return render_template('if100.html')
     if ders == "TLL101": return render_template('tll101.html')
     if ders == "MATH101": return render_template('math101.html')
-    return "Bu ders yapım aşamasında!"
+    return render_template('yapim_asamasinda.html', ad=ders or "Bu ders", geri_link='/ders-sec')
 
 @app.route('/hesapla-sps101', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_sps101():
-    mt1 = float(request.form['mt1']); mt2 = float(request.form['mt2'])
-    gs = float(request.form['gs']); rp = float(request.form['rp'])
-    gts = [float(request.form[f'gt{i}']) for i in range(1, 7)]
+    mt1 = sinirla(form_float('mt1'), en_yuksek=100)
+    mt2 = sinirla(form_float('mt2'), en_yuksek=100)
+    gs = sinirla(form_float('gs'))
+    rp = sinirla(form_float('rp'))
+    gts = [sinirla(form_float(f'gt{i}')) for i in range(1, 7)]
     gts.remove(min(gts))
-    bonus = float(request.form['bonus_q1']) + float(request.form['bonus_q2']) + float(request.form['bonus_ic'])
-    toplam = (min(mt1, 100)/4.0) + (min(mt2, 100)/4.0) + gs + rp + sum(gts) + bonus
+    bonus = (
+        sinirla(form_float('bonus_q1')) +
+        sinirla(form_float('bonus_q2')) +
+        sinirla(form_float('bonus_ic'))
+    )
+    toplam = (mt1 / 4.0) + (mt2 / 4.0) + gs + rp + sum(gts) + bonus
     return render_template('sonuc.html', puan=round(toplam, 2), harf_notu=harf_notu_hesapla("SPS101", toplam))
 
 @app.route('/hesapla-ns101', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_ns101():
-    mt = float(request.form['mt1']); fin = float(request.form['final'])
+    mt = sinirla(form_float('mt1'), en_yuksek=100)
+    fin = sinirla(form_float('final'), en_yuksek=100)
     sinav_puan = ((mt + fin) / 2) * 0.65
-    vl = float(request.form['vl']); ale = float(request.form['ale'])
-    quizler = sorted([float(request.form[f'q{i}']) for i in range(1, 7)])
-    rec_puan = (sum(quizler[3:]) / 3)
-    hws = sorted([float(request.form[f'h{i}']) for i in range(1, 7)])
+    vl = sinirla(form_float('vl'), en_yuksek=10)
+    ale = sinirla(form_float('ale'), en_yuksek=10)
+    quizler = sorted(sinirla(form_float(f'q{i}'), en_yuksek=10) for i in range(1, 7))
+    rec_puan = sum(quizler[3:]) / 3
+    hws = sorted(sinirla(form_float(f'h{i}'), en_yuksek=5) for i in range(1, 7))
     hw_puan = (sum(hws[3:]) / 3) * 0.5
     toplam = sinav_puan + vl + ale + rec_puan + hw_puan
     return render_template('sonuc.html', puan=round(toplam, 2), harf_notu=harf_notu_hesapla("NS101", toplam))
 
 @app.route('/hesapla-hist191', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_hist191():
-    mt = float(request.form['mt'])
-    fin = float(request.form['final'])
-    q1 = float(request.form['q1'])
-    q2 = float(request.form['q2'])
-    bonus = float(request.form['bonus'])
+    mt = sinirla(form_float('mt'), en_yuksek=100)
+    fin = sinirla(form_float('final'), en_yuksek=100)
+    q1 = sinirla(form_float('q1'), en_yuksek=10)
+    q2 = sinirla(form_float('q2'), en_yuksek=10)
+    bonus = sinirla(form_float_opsiyonel('bonus'), en_yuksek=5)
 
-    mt_puan = (min(mt, 100) / 100) * 40
-    fin_puan = (min(fin, 100) / 100) * 40
+    mt_puan = (mt / 100) * 40
+    fin_puan = (fin / 100) * 40
 
     toplam = min(mt_puan + fin_puan + q1 + q2 + bonus, 100)
 
     return render_template('sonuc.html', puan=round(toplam, 2), harf_notu=harf_notu_hesapla("HIST191", toplam))
 
 @app.route('/hesapla-if100', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_if100():
-    mt = float(request.form['mt'])
-    fin = float(request.form['final'])
-    att = float(request.form['attendance'])
+    mt = sinirla(form_float('mt'), en_yuksek=100)
+    fin = sinirla(form_float('final'), en_yuksek=100)
+    att = sinirla(form_float('attendance'), en_yuksek=10)
 
-    mt_puan = (min(mt, 100) / 100) * 45
-    fin_puan = (min(fin, 100) / 100) * 45
-    att_puan = min(att, 10)
+    mt_puan = (mt / 100) * 45
+    fin_puan = (fin / 100) * 45
+    att_puan = att
 
     toplam = round(mt_puan + fin_puan + att_puan, 2)
 
     return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=True, bonus_uyari=True)
 
 @app.route('/hesapla-tll101', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_tll101():
-    katilim = float(request.form['katilim'])
-    mt_puan = min(float(request.form['mt']), 20)
-    fin_puan = min(float(request.form['final']), 30)
-    tez = float(request.form['tez'])
+    katilim = sinirla(form_float('katilim'), en_yuksek=25)
+    mt_puan = sinirla(form_float('mt'), en_yuksek=20)
+    fin_puan = sinirla(form_float('final'), en_yuksek=30)
+    tez = sinirla(form_float('tez'), en_yuksek=3)
 
-    kisa_quizler = sorted([float(request.form[f'kq{i}']) for i in range(1, 6)], reverse=True)
+    kisa_quizler = sorted(
+        (sinirla(form_float(f'kq{i}'), en_yuksek=3) for i in range(1, 6)), reverse=True
+    )
     kisa_quiz_puan = sum(kisa_quizler[:4])
 
-    uzun_quizler = [float(request.form[f'uq{i}']) for i in range(1, 3)]
+    uzun_quizler = [sinirla(form_float(f'uq{i}'), en_yuksek=5) for i in range(1, 3)]
     uzun_quiz_puan = sum(uzun_quizler)
 
-    bonus = float(request.form.get('bonus', 0))
+    bonus = sinirla(form_float_opsiyonel('bonus'), en_yuksek=3)
 
     toplam = katilim + mt_puan + fin_puan + tez + kisa_quiz_puan + uzun_quiz_puan + bonus
     toplam = min(round(toplam, 2), 100)
@@ -252,23 +321,25 @@ def hesapla_tll101():
     return render_template('sonuc.html', puan=toplam, harf_notu=harf_notu_hesapla("TLL101", toplam))
 
 @app.route('/hesapla-math101', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_math101():
-    mt1 = min(float(request.form['mt1']), 54)
-    mt2 = min(float(request.form['mt2']), 54)
-    fin = min(float(request.form['final']), 80)
+    mt1 = sinirla(form_float('mt1'), en_yuksek=54)
+    mt2 = sinirla(form_float('mt2'), en_yuksek=54)
+    fin = sinirla(form_float('final'), en_yuksek=80)
 
     mt1_puan = mt1 / 2
     mt2_puan = mt2 / 2
     fin_puan = fin / 2
 
-    recitation_katilim = min(float(request.form['recitation']), 8)
+    recitation_katilim = sinirla(form_float('recitation'), en_yuksek=8)
     recitation_puan = (recitation_katilim / 8) * 6
 
-    bonus = float(request.form.get('bonus', 0))
+    bonus = sinirla(form_float_opsiyonel('bonus'), en_yuksek=5)
 
     toplam = round(mt1_puan + mt2_puan + fin_puan + recitation_puan + bonus, 2)
 
     return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=True)
+
 @app.route('/fdy')
 def fdy_sayfasi():
     return render_template('fdy.html')
@@ -276,23 +347,26 @@ def fdy_sayfasi():
 @app.route('/fdy-syllabus', methods=['GET'])
 def fdy_syllabus():
     rota = request.args.get('rota')
+    if rota == "ROTA1":
+        return render_template('fdy_rota1.html')
     if rota == "ROTA3":
         return render_template('fdy_rota3.html')
     if rota == "ROTA4":
         return render_template('fdy_rota4.html')
-    return "Bu rota yapım aşamasında!"
-@app.route('/hesapla-fdy-rota4', methods=['POST'])
-def hesapla_fdy_rota4():
-    att1 = min(float(request.form['att1']), 100)
-    att2 = min(float(request.form['att2']), 100)
-    hp1 = min(float(request.form['hp1']), 100)
-    hp2 = min(float(request.form['hp2']), 100)
-    oa = min(float(request.form['oa']), 100)
-    le = min(float(request.form['le']), 100)
-    we = min(float(request.form['we']), 100)
-    lp = min(float(request.form['lp']), 100)
-    mt = min(float(request.form['mt']), 100)
-    fin = min(float(request.form['final']), 100)
+    return render_template('yapim_asamasinda.html', ad=rota or "Bu rota", geri_link='/fdy')
+
+def _fdy_rota_3_4_puani():
+    """Rota 3 ve Rota 4, syllabus'a göre aynı ağırlıklarla değerlendirilir."""
+    att1 = sinirla(form_float('att1'), en_yuksek=100)
+    att2 = sinirla(form_float('att2'), en_yuksek=100)
+    hp1 = sinirla(form_float('hp1'), en_yuksek=100)
+    hp2 = sinirla(form_float('hp2'), en_yuksek=100)
+    oa = sinirla(form_float('oa'), en_yuksek=100)
+    le = sinirla(form_float('le'), en_yuksek=100)
+    we = sinirla(form_float('we'), en_yuksek=100)
+    lp = sinirla(form_float('lp'), en_yuksek=100)
+    mt = sinirla(form_float('mt'), en_yuksek=100)
+    fin = sinirla(form_float('final'), en_yuksek=100)
 
     toplam = (
         att1 * 0.025 + att2 * 0.025 +
@@ -300,31 +374,43 @@ def hesapla_fdy_rota4():
         oa * 0.11 + le * 0.07 + we * 0.18 +
         lp * 0.05 + mt * 0.23 + fin * 0.26
     )
-    toplam = round(toplam, 2)
+    return round(toplam, 2)
 
-    return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=False)
 @app.route('/hesapla-fdy-rota3', methods=['POST'])
+@hesaplama_hatasi_yakala
 def hesapla_fdy_rota3():
-    att1 = min(float(request.form['att1']), 100)
-    att2 = min(float(request.form['att2']), 100)
-    hp1 = min(float(request.form['hp1']), 100)
-    hp2 = min(float(request.form['hp2']), 100)
-    oa = min(float(request.form['oa']), 100)
-    le = min(float(request.form['le']), 100)
-    we = min(float(request.form['we']), 100)
-    lp = min(float(request.form['lp']), 100)
-    mt = min(float(request.form['mt']), 100)
-    fin = min(float(request.form['final']), 100)
+    return render_template('sonuc.html', puan=_fdy_rota_3_4_puani(), harf_notu=None, cizgi_notu=False)
+
+@app.route('/hesapla-fdy-rota4', methods=['POST'])
+@hesaplama_hatasi_yakala
+def hesapla_fdy_rota4():
+    return render_template('sonuc.html', puan=_fdy_rota_3_4_puani(), harf_notu=None, cizgi_notu=False)
+
+@app.route('/hesapla-fdy-rota1', methods=['POST'])
+@hesaplama_hatasi_yakala
+def hesapla_fdy_rota1():
+    att1 = sinirla(form_float('att1'), en_yuksek=100)
+    att2 = sinirla(form_float('att2'), en_yuksek=100)
+    hp1 = sinirla(form_float('hp1'), en_yuksek=100)
+    hp2 = sinirla(form_float('hp2'), en_yuksek=100)
+    oa = sinirla(form_float('oa'), en_yuksek=100)
+    le = sinirla(form_float('le'), en_yuksek=100)
+    lp = sinirla(form_float('lp'), en_yuksek=100)
+    sae1 = sinirla(form_float('sae1'), en_yuksek=100)
+    sae2 = sinirla(form_float('sae2'), en_yuksek=100)
+    mt = sinirla(form_float('mt'), en_yuksek=100)
+    fin = sinirla(form_float('final'), en_yuksek=100)
 
     toplam = (
         att1 * 0.025 + att2 * 0.025 +
         hp1 * 0.025 + hp2 * 0.025 +
-        oa * 0.11 + le * 0.07 + we * 0.18 +
+        oa * 0.10 + le * 0.06 + sae1 * 0.08 + sae2 * 0.12 +
         lp * 0.05 + mt * 0.23 + fin * 0.26
     )
     toplam = round(toplam, 2)
 
     return render_template('sonuc.html', puan=toplam, harf_notu=None, cizgi_notu=False)
+
 @app.route('/gizlilik-politikasi')
 def gizlilik():
     return render_template('gizlilik.html')

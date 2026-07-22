@@ -81,14 +81,6 @@
             ➕ Dönem içi bonus puanların (varsa) bu puana ayrıca eklenecektir.
         </div>
     {% endif %}
-    {% if gecme_durumu is defined and gecme_durumu is not none %}
-        {% if gecme_durumu %}
-            <div class="grade" style="color: #1b7a1b;">✅ Geçti</div>
-        {% else %}
-            <div class="grade" style="color: #c0392b;">❌ Kaldı</div>
-        {% endif %}
-        <div class="gecme-notu-etiket">Geçme notu: {{ gecme_esigi }}</div>
-    {% endif %}
 
     <a href="/" class="back-btn">← Yeni Hesaplama Yap</a>
 </div>

@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FDY Notu Hesapla | SUgrade</title>
-    <style>
+{% extends "base.html" %}
+
+{% block title %}FDY Notu Hesapla | SUgrade{% endblock %}
+
+{% block style %}
         body { font-family: 'Inter', sans-serif; background: #eaf1fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
         .container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.15); max-width: 450px; width: 100%; text-align: center; }
         h2 { color: #002855; font-weight: 800; margin-bottom: 10px; }
@@ -20,9 +18,9 @@
         button { width: 100%; padding: 16px; background: #002855; color: white; border: none; border-radius: 12px; margin-top: 25px; cursor: pointer; font-weight: bold; transition: 0.3s; }
         button:hover { background: #004080; }
         .back-link { display: block; margin-top: 20px; color: #888; font-size: 13px; text-decoration: none; }
-    </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
 <div class="container">
     <h2>FDY Notu Hesapla</h2>
     <div class="subtitle">Notunu hesaplamak istediğin rotayı seç:</div>
@@ -41,5 +39,4 @@
     </form>
     <a href="/" class="back-link">← Ana sayfaya dön</a>
 </div>
-</body>
-</html>
+{% endblock %}

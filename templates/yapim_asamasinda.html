@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yapım Aşamasında | SUgrade</title>
-    <style>
+{% extends "base.html" %}
+
+{% block title %}Yapım Aşamasında | SUgrade{% endblock %}
+
+{% block style %}
         body { font-family: 'Inter', sans-serif; background: #eaf1fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
         .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.15); max-width: 420px; width: 100%; text-align: center; border-top: 8px solid #002855; }
         .ikon { font-size: 40px; margin-bottom: 10px; }
@@ -12,14 +10,13 @@
         .mesaj { color: #555; font-size: 14px; margin-bottom: 25px; line-height: 1.6; }
         .back-btn { display: inline-block; padding: 12px 24px; background: #002855; color: white; text-decoration: none; border-radius: 10px; font-weight: 700; }
         .back-btn:hover { background: #004080; }
-    </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
 <div class="card">
     <div class="ikon">🚧</div>
     <h2>{{ ad }} Yapım Aşamasında</h2>
     <div class="mesaj">Bu hesaplama henüz eklenmedi, syllabus verileri elimize ulaştıkça ekleyeceğiz.</div>
     <a href="{{ geri_link or '/' }}" class="back-btn">← Geri Dön</a>
 </div>
-</body>
-</html>
+{% endblock %}

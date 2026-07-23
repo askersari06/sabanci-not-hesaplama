@@ -1,7 +1,16 @@
+import os
 from functools import wraps
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
+app.config['GA_MEASUREMENT_ID'] = os.environ.get('GA_MEASUREMENT_ID', '')
+
+
+@app.context_processor
+def inject_ga():
+    return {'ga_measurement_id': app.config['GA_MEASUREMENT_ID'] or None}
+
+
 # --- GPA HESAPLAMA VERİLERİ ---
 DERSLER = [
     {"kod": "AL102", "ad": "Academic Literacies", "kredi": 3},
@@ -424,6 +433,5 @@ def sunucu_hatasi(e):
     return render_template('hata.html', kod=500, mesaj="Bir şeyler ters gitti. Girdiğin değerleri kontrol edip tekrar dener misin?"), 500
 
 if __name__ == '__main__':
-    import os
     port = int(os.environ.get('PORT', 8080))
     app.run(host='0.0.0.0', port=port)

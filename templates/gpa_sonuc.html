@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GPA Sonucun</title>
-    <style>
+{% extends "base.html" %}
+
+{% block title %}GPA Sonucun{% endblock %}
+
+{% block style %}
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
         .result-card { background: white; padding: 40px; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,40,85,0.1); width: 100%; max-width: 420px; border-top: 10px solid #002855; }
         h2 { color: #002855; margin-bottom: 5px; font-size: 18px; }
@@ -21,9 +19,9 @@
         .back-btn { display: inline-block; padding: 12px 24px; background: #f0f2f5; color: #002855; text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.3s; margin-top: 25px; }
         .back-btn:hover { background: #e0e4e9; }
         .hata { color: #c0392b; font-size: 15px; margin-bottom: 25px; }
-    </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
 
 <div class="result-card">
     {% if hata %}
@@ -55,5 +53,4 @@
     <a href="/gpa" class="back-btn">← Yeniden Hesapla</a>
 </div>
 
-</body>
-</html>
+{% endblock %}

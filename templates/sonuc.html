@@ -1,26 +1,24 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sonuç</title>
-    <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, sans-serif; 
-            background-color: #f4f7f6; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh; 
-            margin: 0; 
+{% extends "base.html" %}
+
+{% block title %}Sonuç{% endblock %}
+
+{% block style %}
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
             padding: 20px;
             box-sizing: border-box;
         }
         .result-card {
-            background: white; 
-            padding: 40px; 
-            border-radius: 16px; 
-            text-align: center; 
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
             box-shadow: 0 10px 30px rgba(0,40,85,0.1);
             width: 100%;
             max-width: 420px;
@@ -37,13 +35,13 @@
             background: #eef4ff; border: 1px dashed #002855; border-radius: 12px;
             padding: 14px; font-size: 13px; color: #002855; margin-top: 12px; margin-bottom: 20px; text-align: left;
         }
-        .back-btn { 
-            display: inline-block; 
-            padding: 12px 24px; 
-            background: #f0f2f5; 
-            color: #002855; 
-            text-decoration: none; 
-            border-radius: 8px; 
+        .back-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #f0f2f5;
+            color: #002855;
+            text-decoration: none;
+            border-radius: 8px;
             font-weight: 600;
             transition: 0.3s;
             margin-top: 15px;
@@ -59,9 +57,9 @@
     color: #7a5c00;
     margin-top: 8px;
 }
-    </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
 
 <div class="result-card">
     <h2>Dönem Sonu Notun</h2>
@@ -75,7 +73,7 @@
         <div class="cizgi-uyari">
             📊 Bu ders çan sistemiyle değerlendirilir. Kesin harf notun, sınıfın genel performansına göre hoca tarafından belirlenir — burada gördüğün sadece ham puanın.
         </div>
-    {% endif %}  
+    {% endif %}
     {% if bonus_uyari %}
         <div class="bonus-uyari">
             ➕ Dönem içi bonus puanların (varsa) bu puana ayrıca eklenecektir.
@@ -85,5 +83,4 @@
     <a href="/" class="back-btn">← Yeni Hesaplama Yap</a>
 </div>
 
-</body>
-</html>
+{% endblock %}

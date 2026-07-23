@@ -1,0 +1,30 @@
+<div id="cerez-banner" style="display:none; position:fixed; bottom:0; left:0; right:0; background:#002855; color:white; padding:16px 20px; z-index:9999; box-shadow:0 -4px 20px rgba(0,0,0,0.2); font-family:'Inter', sans-serif;">
+  <div style="max-width:900px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+    <span style="font-size:13px; line-height:1.6;">
+      Bu site, deneyimini iyileştirmek ve ziyaretçi istatistiklerini anlamak için çerezler kullanabilir. Detaylar için
+      <a href="/gizlilik-politikasi" style="color:#e6a817; font-weight:700;">Gizlilik Politikası</a>'nı inceleyebilirsin.
+    </span>
+    <div style="display:flex; gap:10px; flex-shrink:0;">
+      <button id="cerez-red" type="button" style="padding:8px 16px; background:transparent; border:1px solid white; color:white; border-radius:8px; cursor:pointer; font-weight:700;">Reddet</button>
+      <button id="cerez-kabul" type="button" style="padding:8px 16px; background:#e6a817; border:none; color:#002855; border-radius:8px; cursor:pointer; font-weight:700;">Kabul Et</button>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var banner = document.getElementById('cerez-banner');
+    if (!banner) return;
+    if (localStorage.getItem('cerez_onay') === null) {
+        banner.style.display = 'block';
+    }
+    document.getElementById('cerez-kabul').addEventListener('click', function() {
+        localStorage.setItem('cerez_onay', 'kabul');
+        banner.style.display = 'none';
+        if (typeof window.__snhCerezKabulEdildi === 'function') window.__snhCerezKabulEdildi();
+    });
+    document.getElementById('cerez-red').addEventListener('click', function() {
+        localStorage.setItem('cerez_onay', 'red');
+        banner.style.display = 'none';
+    });
+});
+</script>

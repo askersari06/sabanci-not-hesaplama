@@ -1,19 +1,17 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gizlilik Politikası | Sabancı Not Hesaplama</title>
-    <style>
+{% extends "base.html" %}
+
+{% block title %}Gizlilik Politikası | Sabancı Not Hesaplama{% endblock %}
+
+{% block style %}
         body { font-family: 'Inter', sans-serif; background: #f0f2f5; margin: 0; padding: 40px 20px; }
         .card { background: white; max-width: 700px; margin: 0 auto; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.1); border-top: 8px solid #002855; }
         h1 { color: #002855; font-size: 22px; }
         h2 { color: #002855; font-size: 15px; margin-top: 28px; }
         p, li { color: #444; font-size: 14px; line-height: 1.7; }
         .back-link { display: inline-block; margin-top: 25px; color: #002855; text-decoration: none; font-weight: 700; }
-    </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
 <div class="card">
     <h1>Gizlilik Politikası</h1>
     <p>Son güncelleme: 2026</p>
@@ -21,13 +19,13 @@
     <h2>Hangi verileri topluyoruz?</h2>
     <p>Bu site not/GPA hesaplamak için girdiğin sayısal değerleri (sınav notları, harf notları vb.) hiçbir yerde saklamaz. Girdiğin bilgiler yalnızca hesaplama anında kullanılır, işlem bitince tutulmaz.</p>
 
-    <h2>Çerezler ve reklamlar</h2>
-    <p>Site üzerinde gösterilen reklamlar üçüncü taraf reklam ağları (örn. Google AdSense) tarafından sağlanabilir. Bu ağlar, kişiselleştirilmiş reklam göstermek amacıyla tarayıcı çerezleri kullanabilir. Bu çerezleri tarayıcı ayarlarından yönetebilir veya devre dışı bırakabilirsin.</p>
+    <h2>Çerezler ve analiz</h2>
+    <p>Bu site, ziyaretçi sayısı ve site kullanımı hakkında anonim istatistikler toplamak için Google Analytics kullanır. Bu amaçla tarayıcına çerez yerleştirilebilir; bu çerezleri yalnızca sayfanın altındaki banner'dan "Kabul Et" seçeneğini onayladığında etkinleştiriyoruz. Dilersen "Reddet"i seçebilir veya tarayıcı ayarlarından çerezleri engelleyebilirsin.</p>
+    <p>İleride site üzerinde üçüncü taraf reklam ağları (örn. Google AdSense) aracılığıyla reklam gösterilmesi planlanmaktadır; bu ağlar kişiselleştirilmiş reklam göstermek amacıyla kendi çerezlerini kullanabilir. Bu durumda bu politika güncellenecektir.</p>
 
     <h2>İletişim</h2>
     <p>Gizlilikle ilgili sorularını <a href="mailto:askersari06@gmail.com">askersari06@gmail.com</a> adresine iletebilirsin.</p>
 
     <a href="/" class="back-link">← Ana Sayfaya Dön</a>
 </div>
-</body>
-</html>
+{% endblock %}

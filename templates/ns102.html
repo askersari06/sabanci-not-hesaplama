@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}NS 102 | Academic Hub{% endblock %}
+
+{% block style %}
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; padding: 40px 20px; display: flex; justify-content: center; margin: 0; }
+        .container { background: white; padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.15); max-width: 560px; width: 100%; border-top: 8px solid #002855; }
+        h2 { color: #002855; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 13px; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-weight: 600; font-size: 13px; color: #444; margin-bottom: 5px; }
+        input { width: 100%; padding: 12px; border: 2px solid #eef2f7; border-radius: 10px; box-sizing: border-box; font-size: 15px; }
+        input:focus { border-color: #002855; outline: none; }
+        .grup-baslik { font-size: 12px; font-weight: 700; color: #002855; text-transform: uppercase; letter-spacing: 0.5px; margin: 20px 0 8px; }
+        .hafta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .hafta-grid input { padding: 8px; font-size: 13px; }
+        button { width: 100%; padding: 15px; background-color: #002855; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 25px; transition: 0.3s; }
+        button:hover { background: #004080; }
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>NS 102 Hesaplayıcı</h2>
+    <div class="subtitle">Science of Nature II</div>
+
+    <form action="/hesapla-ns102" method="POST">
+        <div class="form-group">
+            <label>Midterm (100 üzerinden):</label>
+            <input type="number" name="mt" step="0.01" min="0" max="100" required>
+        </div>
+        <div class="form-group">
+            <label>Final (100 üzerinden):</label>
+            <input type="number" name="final" step="0.01" min="0" max="100" required>
+        </div>
+        <div class="form-group">
+            <label>Active Lecture - TopHat kümülatif yüzden (%):</label>
+            <input type="number" name="al" step="0.01" min="0" max="100" required>
+        </div>
+        <div class="form-group">
+            <label>Recitation kümülatif yüzden (%):</label>
+            <input type="number" name="recitation" step="0.01" min="0" max="100" required>
+        </div>
+
+        <div class="grup-baslik">Virtual Lecture - 14 hafta (her biri 100 üzerinden, en düşük 3'ü silinir)</div>
+        <div class="hafta-grid">
+            <input type="number" name="vl1" placeholder="H1" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl2" placeholder="H2" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl3" placeholder="H3" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl4" placeholder="H4" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl5" placeholder="H5" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl6" placeholder="H6" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl7" placeholder="H7" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl8" placeholder="H8" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl9" placeholder="H9" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl10" placeholder="H10" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl11" placeholder="H11" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl12" placeholder="H12" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl13" placeholder="H13" step="0.01" min="0" max="100" required>
+            <input type="number" name="vl14" placeholder="H14" step="0.01" min="0" max="100" required>
+        </div>
+
+        <div class="grup-baslik">Homework - 14 hafta (her biri 100 üzerinden, en düşük 3'ü silinir)</div>
+        <div class="hafta-grid">
+            <input type="number" name="hw1" placeholder="H1" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw2" placeholder="H2" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw3" placeholder="H3" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw4" placeholder="H4" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw5" placeholder="H5" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw6" placeholder="H6" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw7" placeholder="H7" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw8" placeholder="H8" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw9" placeholder="H9" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw10" placeholder="H10" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw11" placeholder="H11" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw12" placeholder="H12" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw13" placeholder="H13" step="0.01" min="0" max="100" required>
+            <input type="number" name="hw14" placeholder="H14" step="0.01" min="0" max="100" required>
+        </div>
+
+        <button type="submit">Hesapla</button>
+    </form>
+</div>
+{% endblock %}

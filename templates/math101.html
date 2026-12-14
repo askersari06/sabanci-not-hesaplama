@@ -24,24 +24,24 @@
     <form action="/hesapla-math101" method="POST">
         <div class="form-group">
             <label>Midterm 1 (54 üzerinden):</label>
-            <input type="number" name="mt1" step="0.01" required>
+            <input type="number" name="mt1" step="0.01" min="0" max="54" required>
         </div>
         <div class="form-group">
             <label>Midterm 2 (54 üzerinden):</label>
-            <input type="number" name="mt2" step="0.01" required>
+            <input type="number" name="mt2" step="0.01" min="0" max="54" required>
         </div>
         <div class="form-group">
             <label>Final (80 üzerinden):</label>
-            <input type="number" name="final" step="0.01" required>
+            <input type="number" name="final" step="0.01" min="0" max="80" required>
         </div>
         <div class="form-group">
             <label>Recitation'a kaç derse katıldın? (8 üzerinden, 8+ tam puan)</label>
-            <input type="number" name="recitation" step="1" min="0" required>
+            <input type="number" name="recitation" step="1" min="0" max="8" required>
         </div>
 
         <div class="bonus-box">
             <label>Bonus Lecture Attendance (5 üzerinden):</label>
-            <input type="number" name="bonus" value="0" step="0.01">
+            <input type="number" name="bonus" value="0" step="0.01" min="0" max="5">
         </div>
 
         <button type="submit">Hesapla</button>

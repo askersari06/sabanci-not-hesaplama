@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}MATH 102 | Academic Hub{% endblock %}
+
+{% block style %}
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; padding: 40px 20px; display: flex; justify-content: center; margin: 0; }
+        .container { background: white; padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,40,85,0.15); max-width: 460px; width: 100%; border-top: 8px solid #002855; }
+        h2 { color: #002855; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 13px; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-weight: 600; font-size: 13px; color: #444; margin-bottom: 5px; }
+        input { width: 100%; padding: 12px; border: 2px solid #eef2f7; border-radius: 10px; box-sizing: border-box; font-size: 15px; }
+        input:focus { border-color: #002855; outline: none; }
+        button { width: 100%; padding: 15px; background-color: #002855; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 22px; transition: 0.3s; }
+        button:hover { background: #004080; }
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>MATH 102 Hesaplayıcı</h2>
+    <div class="subtitle">Calculus II</div>
+
+    <form action="/hesapla-math102" method="POST">
+        <div class="form-group">
+            <label>Midterm 1 (54 üzerinden):</label>
+            <input type="number" name="mt1" step="0.01" min="0" max="54" required>
+        </div>
+        <div class="form-group">
+            <label>Midterm 2 (54 üzerinden):</label>
+            <input type="number" name="mt2" step="0.01" min="0" max="54" required>
+        </div>
+        <div class="form-group">
+            <label>Final (80 üzerinden):</label>
+            <input type="number" name="final" step="0.01" min="0" max="80" required>
+        </div>
+        <div class="form-group">
+            <label>Recitation katılımı (8 üzerinden, en yüksek 8 sayılır, %6):</label>
+            <input type="number" name="recitation" step="1" min="0" max="8" required>
+        </div>
+        <div class="form-group">
+            <label>Lecture Attendance (5 üzerinden, en yüksek 5 pop-up quiz sayılır, %5):</label>
+            <input type="number" name="lecture" step="0.01" min="0" max="5" required>
+        </div>
+
+        <button type="submit">Hesapla</button>
+    </form>
+</div>
+{% endblock %}

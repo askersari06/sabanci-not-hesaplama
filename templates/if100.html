@@ -21,15 +21,19 @@
     <form action="/hesapla-if100" method="POST">
         <div class="form-group">
             <label>Midterm (100 üzerinden):</label>
-            <input type="number" name="mt" step="0.01" required>
+            <input type="number" name="mt" step="0.01" min="0" max="100" required>
         </div>
         <div class="form-group">
             <label>Final (100 üzerinden):</label>
-            <input type="number" name="final" step="0.01" required>
+            <input type="number" name="final" step="0.01" min="0" max="100" required>
         </div>
         <div class="form-group">
-            <label>Attendance (10 üzerinden):</label>
-            <input type="number" name="attendance" step="0.01" required>
+            <label>Quiz Ortalaması - en düşük quiz hariç (100 üzerinden):</label>
+            <input type="number" name="quiz" step="0.01" min="0" max="100" required>
+        </div>
+        <div class="form-group">
+            <label>Devam Oranı (%):</label>
+            <input type="number" name="devam" step="0.01" min="0" max="100" required>
         </div>
         <button type="submit">Hesapla</button>
     </form>

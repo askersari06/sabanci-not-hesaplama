@@ -79,6 +79,9 @@
             ➕ Dönem içi bonus puanların (varsa) bu puana ayrıca eklenecektir.
         </div>
     {% endif %}
+    {% if uyari_metni %}
+        <div class="bonus-uyari">{{ uyari_metni }}</div>
+    {% endif %}
 
     <a href="/" class="back-btn">← Yeni Hesaplama Yap</a>
 </div>

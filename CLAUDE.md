@@ -1,6 +1,35 @@
-# Durum Notu (2026-10-24)
+# Durum Notu (2026-12-14)
 
-## Son yapılanlar (henüz commit edilmedi — `git status` ile kontrol et)
+## Bu oturumda yapılanlar
+- `/gpa` sayfasında geri tuşu bug'ı düzeltildi: ders arama kutusundaki `autocomplete="off"`
+  (`templates/gpa.html`) tarayıcıların bfcache geri-dönüşünde o alanı temizlemesine sebep
+  oluyordu, harf notu `<select>`'i etkilenmiyordu. Kaldırıldı.
+- Hesap/login sistemi **kurulmadı** (kullanıcıyla konuşuldu, şifre/DB yönetiminin külfeti
+  nedeniyle vazgeçildi — ayrıca Render'ın ücretsiz planında disk kalıcı değil). Bunun yerine
+  `/gpa` sayfasına **localStorage tabanlı "kayıtlı derslerim"** özelliği eklendi: hesaplanan
+  ders+harf notu listesi tarayıcıda saklanıyor, sayfa açılışında "Yükle/Temizle" seçeneği
+  sunuluyor. Adım 2'ye satır bazlı ekle/çıkar butonları da eklendi (`satirSil`, `dersEkle`).
+  Hiçbir backend/DB değişikliği yok — tamamen `templates/gpa.html` içinde client-side.
+  Commit: `dc530dc` (push edildi).
+- 2026-10-24'te yapılıp commit edilmemiş duran işler (102 serisi 5 yeni ders + 101 serisi
+  syllabus güncellemesi, aşağıdaki iki bölüm) bu oturumda commit'lendi ve push edildi:
+  commit `ed74521`. `syllabuslar/` klasörü de kullanıcı onayıyla repoya dahil edildi (gitignore
+  yapılmadı — kullanıcı "evet, dahil et" dedi).
+
+## Açık / devam edecek işler (güncel)
+- **MATH101 ve NS101** hâlâ güncel 2026-2027 güz syllabus'una göre teyit edilmedi (aşağıdaki
+  "101 derslerinin syllabus güncellemesi" bölümüne bak — 4/6 tamamlandı, bu ikisi bekliyor).
+  Kullanıcı güncel syllabusları yükleyince `syllabuslar/`'a eklenecek, karşılaştırılıp güncellenecek.
+- 102 serisi dışında başka ders eklenecek mi belli değil, kullanıcıya sorulmadı.
+- GPA sayfasındaki yeni ekle/çıkar + localStorage özelliği gerçek tarayıcıda manuel test
+  edilmedi (Chrome eklentisi bu oturumda bağlı değildi) — jsdom ile uçtan uca mantık testi
+  yapıldı ve geçti, ama kullanıcının bir ara tarayıcıda deneyip onaylaması iyi olur.
+
+---
+
+# Eski Durum Notu (2026-10-24, aşağıdaki bölümler artık commit'lenmiş durumda)
+
+## Son yapılanlar
 - Ders bazlı hesaplamaya 5 yeni ders eklendi: **MATH102, HIST192, SPS102, TLL102, NS102**.
   Artık toplam 10 ders destekleniyor: SPS101, HIST191, IF100, TLL101, NS101, MATH101, SPS102, HIST192, TLL102, MATH102, NS102.
 - Her yeni ders için: `app.py`'de `/syllabus` dispatch + `/hesapla-<ders>` route'u, `templates/<ders>.html` formu,
@@ -19,10 +48,11 @@
 - **NS102**: Exam (Midterm+Final ortalaması) %70, Virtual Lecture %10 (14 hafta, en düşük 3 silinir), Homework %5 (14 hafta, en düşük 3 silinir), Active Lecture %5 (tek kümülatif yüzde girdisi, >80 ise max), Recitation %10 (tek kümülatif yüzde girdisi, >80 ise max). Sonuç `yari_yukari_yuvarla()` ile tam sayıya yuvarlanıyor (.5+ yukarı). Harf notu tablosu var (90 A, 85 A-, ... 45 D, altı F). **Sınav ortalaması <30 ise otomatik F** (syllabus kuralı, `uyari_metni` ile kullanıcıya gösteriliyor).
   - Varsayım (teyit edilmedi): Active Lecture bölümündeki syllabus metninde ">80% = 10 puan" yazıyordu ama bu muhtemelen Recitation bölümünden kopyala-yapıştır hatası; tablodaki gerçek ağırlık (%5) baz alındı, max 5 puan olarak hesaplandı.
 
-## Açık / devam edecek işler
-- Henüz commit atılmadı — kullanıcı onay verirse commit + mesaj yazılacak.
+## Açık / devam edecek işler (2026-10-24'teki hal — güncel durum için en üstteki bölüme bak)
+- ~~Henüz commit atılmadı~~ → 2026-12-14'te commit'lendi ve push edildi (`ed74521`).
 - Başka ders eklenecek mi (102 serisi dışında) belli değil, kullanıcıya sorulmalı.
-- `syllabuslar/` klasörünün repoya dahil edilip edilmeyeceği (gitignore'a mı alınsın) netleşmedi.
+- ~~`syllabuslar/` klasörünün repoya dahil edilip edilmeyeceği netleşmedi~~ → kullanıcı
+  2026-12-14'te "dahil et" dedi, commit'lendi.
 
 ## 101 derslerinin syllabus güncellemesi (2026-10-24, aynı gün devamı)
 102 serisi 2026-2027 güz syllabuslarıyla eklenmişti ama orijinal 101 dersleri (SPS101, HIST191, IF100,

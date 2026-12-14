@@ -19,6 +19,10 @@
         #cgpaAlanlari input:last-child { margin-bottom: 0; }
         .cgpa-hint { font-size: 11px; color: #888; text-align: left; margin-top: -6px; margin-bottom: 10px; }
 
+        #kayitliUyari { display: none; background: #f8f9fa; border: 1px dashed #002855; border-radius: 12px; padding: 12px 14px; margin-bottom: 15px; font-size: 13px; color: #444; text-align: left; }
+        #kayitliUyari a { color: #002855; font-weight: 600; text-decoration: none; cursor: pointer; }
+        #kayitliUyari a:hover { text-decoration: underline; }
+
         /* Adım 2 */
         .ders-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-start; }
         .autocomplete-wrapper { position: relative; flex: 1; }
@@ -30,6 +34,10 @@
         .autocomplete-item .kod { font-weight: 700; color: #002855; }
         .autocomplete-item .ad { color: #888; font-size: 11px; }
         .harf-select { width: 90px; padding: 12px; border: 2px solid #eef2f7; border-radius: 10px; font-size: 14px; }
+        .ders-sil { width: auto; flex: 0 0 auto; padding: 12px 14px; background: white; color: #c0392b; border: 2px solid #eef2f7; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 0; }
+        .ders-sil:hover { background: #fdf0ee; border-color: #c0392b; }
+        .ders-ekle-btn { background: white; color: #002855; border: 2px dashed #002855; margin-top: 0; margin-bottom: 15px; }
+        .ders-ekle-btn:hover { background: #f0f2f5; }
 
         button { width: 100%; padding: 16px; background-color: #002855; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.3s; }
         button:hover { background: #004080; }
@@ -44,6 +52,12 @@
 
     <!-- ADIM 1: Kaç ders + opsiyonel kümülatif bilgi -->
     <div id="adim1">
+        <div id="kayitliUyari">
+            Kayıtlı <span id="kayitliSayisi"></span> dersin var.
+            <a onclick="kayitliYukle(); return false;" href="#">Yükle</a> ·
+            <a onclick="kayitliTemizle(); return false;" href="#">Temizle</a>
+        </div>
+
         <input type="number" id="dersSayisiInput" min="1" max="40" placeholder="Bu dönem kaç ders aldın?">
 
         <label class="cgpa-toggle">
@@ -67,6 +81,7 @@
             <input type="hidden" name="eski_cgpa" id="eskiCgpaHidden">
             <input type="hidden" name="eski_kredi" id="eskiKrediHidden">
             <div id="satirlarContainer"></div>
+            <button type="button" class="ders-ekle-btn" onclick="dersEkle()">+ Ders ekle</button>
             <button type="submit">GPA'mı Hesapla</button>
         </form>
     </div>
@@ -83,34 +98,78 @@
         document.getElementById('cgpaAlanlari').style.display = acikMi ? 'block' : 'none';
     }
 
+    function satirHtml(i) {
+        return `
+            <div class="autocomplete-wrapper">
+                <input type="text" class="ders-arama" placeholder="Ders ara (örn: SPS101)"
+                    oninput="filtrele(this, ${i})" onfocus="filtrele(this, ${i})">
+                <input type="hidden" name="ders_kod_${i}" id="kod_${i}" required>
+                <div class="autocomplete-list" id="liste_${i}"></div>
+            </div>
+            <select class="harf-select" name="ders_harf_${i}" required>
+                <option value="" disabled selected>Not</option>
+                ${HARFLER.map(h => `<option value="${h}">${h}</option>`).join('')}
+            </select>
+            <button type="button" class="ders-sil" onclick="satirSil(this)" title="Bu dersi çıkar">×</button>
+        `;
+    }
+
+    function satirSil(btn) {
+        const row = btn.closest('.ders-row');
+        if (row) row.remove();
+    }
+
+    function dersEkle() {
+        const container = document.getElementById('satirlarContainer');
+        const i = window.sonrakiIndex++;
+        const row = document.createElement('div');
+        row.className = 'ders-row';
+        row.innerHTML = satirHtml(i);
+        container.appendChild(row);
+    }
+
     function satirlariOlustur() {
         const sayi = parseInt(document.getElementById('dersSayisiInput').value);
         if (!sayi || sayi < 1) { alert('Lütfen geçerli bir ders sayısı gir.'); return; }
 
-        document.getElementById('dersSayisiHidden').value = sayi;
         document.getElementById('eskiCgpaHidden').value = document.getElementById('eskiCgpaInput').value;
         document.getElementById('eskiKrediHidden').value = document.getElementById('eskiKrediInput').value;
 
         const container = document.getElementById('satirlarContainer');
+        const mevcutSatirSayisi = container.querySelectorAll('.ders-row').length;
+
+        // Yeniden kurmadan önce, elde ne varsa (kullanıcının elle girdiği ya da
+        // önceki yüklemeden kalan) kaybolmasın diye saklıyoruz. Kayıtlı veriden
+        // yükleniyorsak (window.ONDOLDUR) onu önceliklendiriyoruz.
+        const onceki = [];
+        for (let i = 1; i <= mevcutSatirSayisi; i++) {
+            const kodEl = document.getElementById('kod_' + i);
+            const harfEl = document.querySelector(`select[name="ders_harf_${i}"]`);
+            onceki.push({ kod: kodEl ? kodEl.value : '', harf: harfEl ? harfEl.value : '' });
+        }
+        const kaynakListe = (window.ONDOLDUR && window.ONDOLDUR.length > 0) ? window.ONDOLDUR : onceki;
+
         container.innerHTML = '';
 
         for (let i = 1; i <= sayi; i++) {
             const row = document.createElement('div');
             row.className = 'ders-row';
-            row.innerHTML = `
-                <div class="autocomplete-wrapper">
-                    <input type="text" class="ders-arama" placeholder="Ders ara (örn: SPS101)" autocomplete="off"
-                        oninput="filtrele(this, ${i})" onfocus="filtrele(this, ${i})">
-                    <input type="hidden" name="ders_kod_${i}" id="kod_${i}" required>
-                    <div class="autocomplete-list" id="liste_${i}"></div>
-                </div>
-                <select class="harf-select" name="ders_harf_${i}" required>
-                    <option value="" disabled selected>Not</option>
-                    ${HARFLER.map(h => `<option value="${h}">${h}</option>`).join('')}
-                </select>
-            `;
+            row.innerHTML = satirHtml(i);
             container.appendChild(row);
+
+            const kayitli = kaynakListe[i - 1];
+            if (kayitli && kayitli.kod) {
+                const ders = DERSLER.find(d => d.kod === kayitli.kod);
+                if (ders) { secDers(i, ders.kod, ders.ad); }
+            }
+            if (kayitli && kayitli.harf) {
+                const sel = row.querySelector(`select[name="ders_harf_${i}"]`);
+                if (sel) sel.value = kayitli.harf;
+            }
         }
+
+        window.ONDOLDUR = null;
+        window.sonrakiIndex = sayi + 1;
 
         document.getElementById('adim1').style.display = 'none';
         document.getElementById('adim2').style.display = 'block';
@@ -121,6 +180,77 @@
             });
         });
     }
+
+    // --- Kayıtlı ders listesi (localStorage, hesap/login yok) ---
+    const KAYIT_ANAHTARI = 'gpa_kayitli_dersler';
+
+    function kayitliOku() {
+        try {
+            const raw = localStorage.getItem(KAYIT_ANAHTARI);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+    }
+
+    function kayitliTemizle() {
+        try { localStorage.removeItem(KAYIT_ANAHTARI); } catch (e) {}
+        document.getElementById('kayitliUyari').style.display = 'none';
+    }
+
+    function kayitliYukle() {
+        const kayit = kayitliOku();
+        if (!kayit || !kayit.dersler || kayit.dersler.length === 0) return;
+
+        document.getElementById('dersSayisiInput').value = kayit.dersler.length;
+
+        if (kayit.eskiCgpa || kayit.eskiKredi) {
+            document.getElementById('cgpaToggle').checked = true;
+            cgpaAlanGoster();
+            document.getElementById('eskiCgpaInput').value = kayit.eskiCgpa || '';
+            document.getElementById('eskiKrediInput').value = kayit.eskiKredi || '';
+        }
+
+        window.ONDOLDUR = kayit.dersler;
+        satirlariOlustur();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const kayit = kayitliOku();
+        if (kayit && kayit.dersler && kayit.dersler.length > 0) {
+            document.getElementById('kayitliSayisi').textContent = kayit.dersler.length;
+            document.getElementById('kayitliUyari').style.display = 'block';
+        }
+    });
+
+    document.getElementById('gpaForm').addEventListener('submit', function (e) {
+        const satirSayisi = document.querySelectorAll('#satirlarContainer .ders-row').length;
+        if (satirSayisi === 0) {
+            e.preventDefault();
+            alert('En az bir ders eklemelisin.');
+            return;
+        }
+        document.getElementById('dersSayisiHidden').value = window.sonrakiIndex - 1;
+
+        try {
+            const sayi = window.sonrakiIndex - 1;
+            const dersler = [];
+            for (let i = 1; i <= sayi; i++) {
+                const kodEl = document.getElementById('kod_' + i);
+                const harfEl = document.querySelector(`select[name="ders_harf_${i}"]`);
+                const kod = kodEl ? kodEl.value : '';
+                const harf = harfEl ? harfEl.value : '';
+                if (kod && harf) dersler.push({ kod, harf });
+            }
+            if (dersler.length > 0) {
+                localStorage.setItem(KAYIT_ANAHTARI, JSON.stringify({
+                    versiyon: 1,
+                    guncellemeTarihi: new Date().toISOString(),
+                    dersler: dersler,
+                    eskiCgpa: document.getElementById('eskiCgpaHidden').value || '',
+                    eskiKredi: document.getElementById('eskiKrediHidden').value || ''
+                }));
+            }
+        } catch (e) { /* localStorage kullanılamıyor — sessizce yoksay */ }
+    });
 
     function filtrele(input, index) {
         const q = input.value.trim().toLowerCase();
@@ -156,10 +286,11 @@
     }
 
     function secDers(index, kod, ad) {
-        const rows = document.querySelectorAll('.ders-row');
-        const input = rows[index - 1].querySelector('.ders-arama');
-        input.value = kod + ' - ' + ad;
-        document.getElementById('kod_' + index).value = kod;
+        const kodEl = document.getElementById('kod_' + index);
+        const row = kodEl ? kodEl.closest('.ders-row') : null;
+        if (!row) return;
+        row.querySelector('.ders-arama').value = kod + ' - ' + ad;
+        kodEl.value = kod;
         document.getElementById('liste_' + index).style.display = 'none';
     }
 </script>
